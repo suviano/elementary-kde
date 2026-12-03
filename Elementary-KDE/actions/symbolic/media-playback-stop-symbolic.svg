@@ -1,0 +1,27 @@
+<svg
+        xmlns='http://www.w3.org/2000/svg'
+        xmlns:svg='http://www.w3.org/2000/svg'
+        id='svg6'
+        width='16'
+        height='16'>
+  <defs><style type="text/css" id="current-color-scheme">.ColorScheme-Text{color:#555761;}.ColorScheme-NeutralText{color:#f9c440;}.ColorScheme-NegativeText{color:#c6262e;}.ColorScheme-PositiveText{color:#68b723;}.ColorScheme-Highlight{color:#3689e6;}</style></defs>
+  <rect
+          id='rect984'
+          opacity='1'
+          fill="currentColor"
+          fill-opacity='1'
+          fill-rule='nonzero'
+          stroke='none'
+          stroke-width='3'
+          stroke-linecap='round'
+          stroke-linejoin='round'
+          paint-order='markers stroke fill'
+          x='3'
+          y='3'
+          width='10'
+          height='10'
+          rx='0.5'
+          ry='0.5'
+          class="ColorScheme-Text">
+  </rect>
+</svg>

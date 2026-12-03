@@ -1,0 +1,114 @@
+[
+    {
+        "filename": "wait_01.svg",
+        "delay": 40,
+        "hotspot_x": 12,
+        "hotspot_y": 10,
+        "nominal_size": 24
+    },
+    {
+        "filename": "wait_02.svg",
+        "delay": 40,
+        "hotspot_x": 12,
+        "hotspot_y": 10,
+        "nominal_size": 24
+    },
+    {
+        "filename": "wait_03.svg",
+        "delay": 40,
+        "hotspot_x": 12,
+        "hotspot_y": 10,
+        "nominal_size": 24
+    },
+    {
+        "filename": "wait_04.svg",
+        "delay": 40,
+        "hotspot_x": 12,
+        "hotspot_y": 10,
+        "nominal_size": 24
+    },
+    {
+        "filename": "wait_05.svg",
+        "delay": 40,
+        "hotspot_x": 12,
+        "hotspot_y": 10,
+        "nominal_size": 24
+    },
+    {
+        "filename": "wait_06.svg",
+        "delay": 40,
+        "hotspot_x": 12,
+        "hotspot_y": 10,
+        "nominal_size": 24
+    },
+    {
+        "filename": "wait_07.svg",
+        "delay": 40,
+        "hotspot_x": 12,
+        "hotspot_y": 10,
+        "nominal_size": 24
+    },
+    {
+        "filename": "wait_08.svg",
+        "delay": 40,
+        "hotspot_x": 12,
+        "hotspot_y": 10,
+        "nominal_size": 24
+    },
+    {
+        "filename": "wait_09.svg",
+        "delay": 40,
+        "hotspot_x": 12,
+        "hotspot_y": 10,
+        "nominal_size": 24
+    },
+    {
+        "filename": "wait_10.svg",
+        "delay": 40,
+        "hotspot_x": 12,
+        "hotspot_y": 10,
+        "nominal_size": 24
+    },
+    {
+        "filename": "wait_11.svg",
+        "delay": 40,
+        "hotspot_x": 12,
+        "hotspot_y": 10,
+        "nominal_size": 24
+    },
+    {
+        "filename": "wait_12.svg",
+        "delay": 40,
+        "hotspot_x": 12,
+        "hotspot_y": 10,
+        "nominal_size": 24
+    },
+    {
+        "filename": "wait_13.svg",
+        "delay": 40,
+        "hotspot_x": 12,
+        "hotspot_y": 10,
+        "nominal_size": 24
+    },
+    {
+        "filename": "wait_14.svg",
+        "delay": 40,
+        "hotspot_x": 12,
+        "hotspot_y": 10,
+        "nominal_size": 24
+    },
+    {
+        "filename": "wait_15.svg",
+        "delay": 40,
+        "hotspot_x": 12,
+        "hotspot_y": 10,
+        "nominal_size": 24
+    },
+    {
+        "filename": "wait_16.svg",
+        "delay": 40,
+        "hotspot_x": 12,
+        "hotspot_y": 10,
+        "nominal_size": 24
+    }
+]

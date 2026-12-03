@@ -1,0 +1,4 @@
+[Icon Theme]
+Name=Elementary-KDE-Cursors
+Comment=elementary cursors for KDE Plasma (based on elementary icons, GPL-3.0+)
+Inherits=breeze_cursors

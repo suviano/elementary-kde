@@ -1,0 +1,17 @@
+<svg
+        xmlns='http://www.w3.org/2000/svg'
+        xmlns:svg='http://www.w3.org/2000/svg'
+        id='svg1'
+        width='24'
+        height='24'>
+  <defs><style type="text/css" id="current-color-scheme">.ColorScheme-Text{color:#555761;}.ColorScheme-NeutralText{color:#f9c440;}.ColorScheme-NegativeText{color:#c6262e;}.ColorScheme-PositiveText{color:#68b723;}.ColorScheme-Highlight{color:#3689e6;}</style></defs>
+  <path
+          id='path1'
+         
+          fill="currentColor"
+          fill-opacity='1'
+          fill-rule='nonzero'
+          d='M 6.069 7 C 5.476 7, 5 7.476, 5 8.068 L 5 15.932 C 5 16.524, 5.476 17, 6.069 17 L 14.932 17 C 15.524 17, 16 16.524, 16 15.932 L 16 8.068 C 16 7.476, 15.524 7, 14.932 7 Z M 16 11.965 L 19.313 16 L 20 16 L 20 8 L 19.373 8 Z'
+          class="ColorScheme-Text">
+  </path>
+</svg>

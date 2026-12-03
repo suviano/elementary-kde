@@ -1,0 +1,167 @@
+# Plasma icon names -> elementary icons, applied by tools/build.py
+#
+#   <pattern>   <target>
+#
+# <pattern> is a shell-style glob matched against Breeze's icon names (from the
+# installed Breeze theme), or a literal name. The first matching line wins.
+# <target> is an elementary icon name, @breeze to use Breeze's own icon, or
+# @keep to accept whatever KDE falls back to (overrides the automatic policy
+# described in tools/aliases.py; see reports/fallbacks.txt after a build).
+#
+# Why @breeze: when a name is missing, KDE shortens it at each "-" and retries
+# inside this theme before trying Breeze. Without a rule, battery-080 would
+# show elementary's generic battery, and audio-volume-high a music note. Use
+# @breeze where elementary has no monochrome equivalent.
+#
+# A name is only aliased if elementary has no small (16/24 px) icon of its own
+# with that name. Aliases are placed in the symbolic folder, so they serve
+# panel/tray sizes while elementary's large color icons still win at 32 px+.
+
+# ---- volume (plasma-pa) ---------------------------------------------------
+audio-volume-high*                      audio-volume-high-symbolic
+audio-volume-medium*                    audio-volume-medium-symbolic
+audio-volume-low*                       audio-volume-low-symbolic
+audio-volume-muted*                     audio-volume-muted-symbolic
+microphone-sensitivity-muted*           microphone-sensitivity-muted-symbolic
+microphone-sensitivity-*                audio-input-microphone-symbolic
+audio-on*                               audio-speakers-symbolic
+audio-off*                              audio-volume-muted-symbolic
+audio-ready*                            audio-speakers-symbolic
+audio-radio*                            @breeze
+
+# ---- battery (powerdevil / battery applet) --------------------------------
+# elementary level names: empty < caution < low < good < full
+battery-000-charging*                   battery-empty-charging-symbolic
+battery-010-charging*                   battery-caution-charging-symbolic
+battery-0[23]0-charging*                battery-low-charging-symbolic
+battery-0[4-8]0-charging*               battery-good-charging-symbolic
+battery-090-charging*                   battery-full-charging-symbolic
+battery-100-charging*                   battery-full-charging-symbolic
+battery-000*                            battery-empty-symbolic
+battery-010*                            battery-caution-symbolic
+battery-0[23]0*                         battery-low-symbolic
+battery-0[4-8]0*                        battery-good-symbolic
+battery-090*                            battery-full-symbolic
+battery-100*                            battery-full-symbolic
+battery-full-charging                   battery-full-charging-symbolic
+battery-profile-*                       @breeze
+battery-*                               @breeze
+
+# ---- network (plasma-nm) --------------------------------------------------
+network-wired-disconnected*             network-offline-symbolic
+network-wired-unavailable*              network-offline-symbolic
+network-wired*                          network-wired-symbolic
+# Wi-Fi: levels generated from elementary's Wi-Fi icon (tools/derived.py)
+# 0 -> none, 20/25 -> weak, 40-60 -> ok, 75-100 -> good
+network-wireless-0-locked*              network-wireless-signal-none-locked-symbolic
+network-wireless-20-locked*             network-wireless-signal-weak-locked-symbolic
+network-wireless-[46]0-locked*          network-wireless-signal-ok-locked-symbolic
+network-wireless-80-locked*             network-wireless-signal-good-locked-symbolic
+network-wireless-100-locked*            network-wireless-signal-good-locked-symbolic
+network-wireless-0-limited*             network-wireless-signal-none-limited-symbolic
+network-wireless-20-limited*            network-wireless-signal-weak-limited-symbolic
+network-wireless-[46]0-limited*         network-wireless-signal-ok-limited-symbolic
+network-wireless-80-limited*            network-wireless-signal-good-limited-symbolic
+network-wireless-100-limited*           network-wireless-signal-good-limited-symbolic
+network-wireless-0                      network-wireless-signal-none-symbolic
+network-wireless-0-symbolic             network-wireless-signal-none-symbolic
+network-wireless-20*                    network-wireless-signal-weak-symbolic
+network-wireless-[46]0*                 network-wireless-signal-ok-symbolic
+network-wireless-80*                    network-wireless-signal-good-symbolic
+network-wireless-100*                   network-wireless-signal-good-symbolic
+network-wireless-connected-00*          network-wireless-signal-none-symbolic
+network-wireless-connected-2[05]*       network-wireless-signal-weak-symbolic
+network-wireless-connected-[456]0*      network-wireless-signal-ok-symbolic
+network-wireless-connected-75*          network-wireless-signal-good-symbolic
+network-wireless-connected-80*          network-wireless-signal-good-symbolic
+network-wireless-connected-100*         network-wireless-signal-good-symbolic
+network-wireless-signal-none            network-wireless-signal-none-symbolic
+network-wireless-signal-weak            network-wireless-signal-weak-symbolic
+network-wireless-signal-ok              network-wireless-signal-ok-symbolic
+network-wireless-signal-good            network-wireless-signal-good-symbolic
+network-wireless-signal-excellent       network-wireless-signal-excellent-symbolic
+network-wireless-acquiring*             network-wireless-signal-none-symbolic
+network-wireless-available*             network-wireless-signal-none-symbolic
+network-wireless-disconnected*          network-wireless-signal-none-symbolic
+network-wireless-off*                   network-wireless-signal-none-symbolic
+network-wireless-on*                    network-wireless-symbolic
+network-wireless-hotspot*               network-wireless-hotspot-symbolic
+network-wireless-bluetooth*             @breeze
+network-wireless-*                      @breeze
+network-mobile*                         @breeze
+network-flightmode*                     @breeze
+network-limited*                        network-error-symbolic
+network-offline*                        network-offline-symbolic
+network-vpn*                            @breeze
+
+# ---- bluetooth ------------------------------------------------------------
+network-bluetooth-inactive*             bluetooth-disabled-symbolic
+network-bluetooth*                      bluetooth-symbolic
+preferences-system-bluetooth-inactive*  bluetooth-disabled-symbolic
+preferences-system-bluetooth*           bluetooth-symbolic
+
+# ---- notifications --------------------------------------------------------
+notification-active*                    notification-new-symbolic
+notification-inactive*                  notification-symbolic
+notification-empty*                     notification-symbolic
+notification-disabled*                  notification-disabled-symbolic
+notification-progress-*                 @breeze
+notifications-disabled*                 notification-disabled-symbolic
+notifications*                          notification-symbolic
+
+# ---- software updates (discover notifier) ---------------------------------
+update-high*                            software-update-urgent-symbolic
+update-medium*                          software-update-available-symbolic
+update-low*                             software-update-available-symbolic
+update-none*                            @breeze
+update-busy*                            @breeze
+
+# ---- brightness / night color --------------------------------------------
+brightness-*                            display-brightness-symbolic
+redshift-status-*                       @breeze
+
+# ---- input / media / devices ----------------------------------------------
+input-caps-on*                          caps-lock-symbolic
+input-keyboard-virtual*                 @breeze
+input-keyboard-brightness*              keyboard-brightness-symbolic
+media-playback-playing*                 media-playback-start-symbolic
+media-playback-paused*                  media-playback-pause-symbolic
+media-playback-stopped*                 media-playback-stop-symbolic
+device-notifier*                        drive-removable-media-symbolic
+klipper*                                edit-paste-symbolic
+
+# ---- KDE applications -> elementary app art --------------------------------
+# Literal names (not globs), so they also apply to names that only hicolor
+# ships, such as org.kde.dolphin.
+org.kde.dolphin                         system-file-manager
+dolphin                                 system-file-manager
+org.kde.konsole                         utilities-terminal
+konsole                                 utilities-terminal
+org.kde.kate                            accessories-text-editor
+kate                                    accessories-text-editor
+org.kde.kwrite                          accessories-text-editor
+kwrite                                  accessories-text-editor
+org.kde.kcalc                           accessories-calculator
+kcalc                                   accessories-calculator
+org.kde.kalk                            accessories-calculator
+org.kde.spectacle                       accessories-screenshot-tool
+spectacle                               accessories-screenshot-tool
+org.kde.discover                        system-software-install
+plasmadiscover                          system-software-install
+systemsettings                          preferences-system
+org.kde.systemsettings                  preferences-system
+org.kde.gwenview                        multimedia-photo-viewer
+gwenview                                multimedia-photo-viewer
+org.kde.kcharselect                     accessories-character-map
+kcharselect                             accessories-character-map
+org.kde.kfontview                       org.gnome.font-viewer
+kfontview                               org.gnome.font-viewer
+org.kde.plasma-systemmonitor            utilities-system-monitor
+plasma-systemmonitor                    utilities-system-monitor
+ksysguard                               utilities-system-monitor
+org.kde.neochat                         internet-chat
+org.kde.konversation                    internet-chat
+konversation                            internet-chat
+help-browser                            system-help
+org.kde.khelpcenter                     system-help
+khelpcenter                             system-help

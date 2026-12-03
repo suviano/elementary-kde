@@ -1,0 +1,246 @@
+<svg
+        xmlns='http://www.w3.org/2000/svg'
+        xmlns:svg='http://www.w3.org/2000/svg'
+        id='svg12'
+        width='24'
+        height='24'>
+  <defs><style type="text/css" id="current-color-scheme">.ColorScheme-Text{color:#555761;}.ColorScheme-NeutralText{color:#f9c440;}.ColorScheme-NegativeText{color:#c6262e;}.ColorScheme-PositiveText{color:#68b723;}.ColorScheme-Highlight{color:#3689e6;}</style></defs>
+  <rect
+          id='rect1'
+         
+          fill="currentColor"
+          fill-opacity='1'
+          fill-rule='nonzero'
+          marker-start='none'
+          marker-mid='none'
+          marker-end='none'
+          overflow='visible'
+          x='11.5'
+          y='4'
+          width='1'
+          height='5'
+          rx='0.5'
+          ry='0.5'
+          class="ColorScheme-Text">
+  </rect>
+  <rect
+          id='rect2'
+          transform='rotate(-90, 0, 0)'
+          opacity='0.578'
+         
+          fill="currentColor"
+          fill-opacity='1'
+          fill-rule='nonzero'
+          marker-start='none'
+          marker-mid='none'
+          marker-end='none'
+          overflow='visible'
+          x='-12.5'
+          y='4'
+          width='1'
+          height='5'
+          rx='0.5'
+          ry='0.5'
+          class="ColorScheme-Text">
+  </rect>
+  <rect
+          id='rect3'
+          transform='scale(-1, -1)'
+          opacity='0.335'
+         
+          fill="currentColor"
+          fill-opacity='1'
+          fill-rule='nonzero'
+          marker-start='none'
+          marker-mid='none'
+          marker-end='none'
+          overflow='visible'
+          x='-12.5'
+          y='-20'
+          width='1'
+          height='5'
+          rx='0.5'
+          ry='0.5'
+          class="ColorScheme-Text">
+  </rect>
+  <rect
+          id='rect4'
+          transform='rotate(90, 0, 0)'
+          opacity='0.19'
+         
+          fill="currentColor"
+          fill-opacity='1'
+          fill-rule='nonzero'
+          marker-start='none'
+          marker-mid='none'
+          marker-end='none'
+          overflow='visible'
+          x='11.5'
+          y='-20'
+          width='1'
+          height='5'
+          rx='0.5'
+          ry='0.5'
+          class="ColorScheme-Text">
+  </rect>
+  <rect
+          id='rect5'
+          transform='rotate(-30, 0, 0)'
+          opacity='0.833'
+         
+          fill="currentColor"
+          fill-opacity='1'
+          fill-rule='nonzero'
+          marker-start='none'
+          marker-mid='none'
+          marker-end='none'
+          overflow='visible'
+          x='3.8929'
+          y='8.39237'
+          width='1'
+          height='5'
+          rx='0.5'
+          ry='0.5'
+          class="ColorScheme-Text">
+  </rect>
+  <rect
+          id='rect6'
+          transform='rotate(-60, 0, 0)'
+          opacity='0.694'
+         
+          fill="currentColor"
+          fill-opacity='1'
+          fill-rule='nonzero'
+          marker-start='none'
+          marker-mid='none'
+          marker-end='none'
+          overflow='visible'
+          x='-4.89236'
+          y='8.39288'
+          width='1'
+          height='5'
+          rx='0.5'
+          ry='0.5'
+          class="ColorScheme-Text">
+  </rect>
+  <rect
+          id='rect7'
+          transform='rotate(-120, 0, 0)'
+          opacity='0.482'
+         
+          fill="currentColor"
+          fill-opacity='1'
+          fill-rule='nonzero'
+          marker-start='none'
+          marker-mid='none'
+          marker-end='none'
+          overflow='visible'
+          x='-16.8924'
+          y='-3.60713'
+          width='1'
+          height='5'
+          rx='0.5'
+          ry='0.5'
+          class="ColorScheme-Text">
+  </rect>
+  <rect
+          id='rect8'
+          transform='rotate(-150, 0, 0)'
+          opacity='0.402'
+         
+          fill="currentColor"
+          fill-opacity='1'
+          fill-rule='nonzero'
+          marker-start='none'
+          marker-mid='none'
+          marker-end='none'
+          overflow='visible'
+          x='-16.8929'
+          y='-12.3924'
+          width='1'
+          height='5'
+          rx='0.5'
+          ry='0.5'
+          class="ColorScheme-Text">
+  </rect>
+  <rect
+          id='rect9'
+          transform='rotate(150, 0, 0)'
+          opacity='0.28'
+         
+          fill="currentColor"
+          fill-opacity='1'
+          fill-rule='nonzero'
+          marker-start='none'
+          marker-mid='none'
+          marker-end='none'
+          overflow='visible'
+          x='-4.89287'
+          y='-24.3924'
+          width='1'
+          height='5'
+          rx='0.5'
+          ry='0.5'
+          class="ColorScheme-Text">
+  </rect>
+  <rect
+          id='rect10'
+          transform='rotate(120, 0, 0)'
+          opacity='0.23'
+         
+          fill="currentColor"
+          fill-opacity='1'
+          fill-rule='nonzero'
+          marker-start='none'
+          marker-mid='none'
+          marker-end='none'
+          overflow='visible'
+          x='3.89236'
+          y='-24.3929'
+          width='1'
+          height='5'
+          rx='0.5'
+          ry='0.5'
+          class="ColorScheme-Text">
+  </rect>
+  <rect
+          id='rect11'
+          transform='rotate(60, 0, 0)'
+          opacity='0.16'
+         
+          fill="currentColor"
+          fill-opacity='1'
+          fill-rule='nonzero'
+          marker-start='none'
+          marker-mid='none'
+          marker-end='none'
+          overflow='visible'
+          x='15.8924'
+          y='-12.3929'
+          width='1'
+          height='5'
+          rx='0.5'
+          ry='0.5'
+          class="ColorScheme-Text">
+  </rect>
+  <rect
+          id='rect12'
+          transform='rotate(30, 0, 0)'
+          opacity='0.13'
+         
+          fill="currentColor"
+          fill-opacity='1'
+          fill-rule='nonzero'
+          marker-start='none'
+          marker-mid='none'
+          marker-end='none'
+          overflow='visible'
+          x='15.8929'
+          y='-3.60764'
+          width='1'
+          height='5'
+          rx='0.5'
+          ry='0.5'
+          class="ColorScheme-Text">
+  </rect>
+</svg>

@@ -1,0 +1,366 @@
+#!/usr/bin/env python3
+"""Build the Elementary-KDE icon themes from elementary's source tree.
+
+    python3 -I tools/build.py [--src icons] [--out-dir .] [--install]
+
+Three themes are produced side by side:
+  Elementary-KDE       elementary's full-color action icons in toolbars/menus
+  Elementary-KDE-Mono  action icons replaced by elementary's monochrome
+                       (-symbolic) versions where one exists, so toolbars and
+                       menus follow the color scheme like Breeze does
+  Elementary-KDE-Cursors  elementary's cursors (tools/cursors.py)
+
+Steps (replacing elementary's meson build, which targets GTK):
+  1. copy the context folders (actions, apps, ...) keeping relative symlinks
+  2. composite mimetype glyphs onto their base documents (mimes/meson.build)
+  3. create the symlinks listed in the per-folder meson.build files
+  4. recolor symbolic icons for KDE (tools/recolor.py)
+  4b. alias Plasma's panel/tray icon names (tools/aliases.py, kde-aliases.txt)
+  5. write a KDE-flavoured index.theme and the @2x/@3x scale symlinks
+  6. copy to the Mono variant and swap its action icons (monochrome_actions)
+"""
+import argparse
+import os
+import re
+import shutil
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import aliases  # noqa: E402
+import cursors  # noqa: E402
+import derived  # noqa: E402
+import recolor  # noqa: E402
+
+THEME_NAME = "Elementary-KDE"
+MONO_NAME = "Elementary-KDE-Mono"
+CURSOR_NAME = "Elementary-KDE-Cursors"
+CURSOR_COMMENT = "elementary cursors for KDE Plasma (based on elementary icons, GPL-3.0+)"
+COMMENT = "elementary icons adapted for KDE Plasma (based on elementary icons, GPL-3.0+)"
+MONO_COMMENT = ("elementary icons adapted for KDE Plasma, with monochrome toolbar and menu "
+                "icons (based on elementary icons, GPL-3.0+)")
+MARKER = ".elementary-kde-build"  # guards rmtree to directories we created
+
+CONTEXTS = [
+    ("actions", "Actions"),
+    ("apps", "Applications"),
+    ("categories", "Categories"),
+    ("devices", "Devices"),
+    ("emblems", "Emblems"),
+    ("mimes", "MimeTypes"),
+    ("places", "Places"),
+    ("status", "Status"),
+]
+SIZES = [16, 24, 32, 48, 64, 128]
+SCALES = [1, 2, 3]
+MAX_SIZE = 512
+MIN_SIZE = 8
+
+SVG_NS = "http://www.w3.org/2000/svg"
+XML_PREFIXES = {
+    "xlink": "http://www.w3.org/1999/xlink",
+    "sodipodi": "http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd",
+    "inkscape": "http://www.inkscape.org/namespaces/inkscape",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "cc": "http://creativecommons.org/ns#",
+    "dc": "http://purl.org/dc/elements/1.1/",
+}
+
+
+# ---------------------------------------------------------------- meson lists
+
+def meson_lists(path, name):
+    """Yield the entries (tuples of strings) of every `name = [ ... ]` block."""
+    text = Path(path).read_text(encoding="utf-8")
+    for block in re.finditer(rf"^{re.escape(name)}\s*=\s*\[(.*?)^\]", text, re.S | re.M):
+        entries = []
+        for line in block.group(1).splitlines():
+            line = line.split("#", 1)[0]
+            m = re.search(r"\[(.*)\]", line)
+            if m:
+                entries.append(tuple(re.findall(r"'([^']+)'", m.group(1))))
+        yield entries
+
+
+def link(dest_dir, link_name, target):
+    """Create dest_dir/link_name -> target (relative), replacing nothing."""
+    path = dest_dir / link_name
+    if path.exists() or path.is_symlink():
+        return False
+    if not (dest_dir / target).exists():
+        print(f"  warning: {path} -> missing {target}")
+        return False
+    path.symlink_to(target)
+    return True
+
+
+def apply_links(src, out):
+    count = 0
+    # apps: plain names, sizes without symbolic
+    for entries in meson_lists(src / "apps/meson.build", "links"):
+        for origin, dest in entries:
+            for size in SIZES:
+                d = out / "apps" / str(size)
+                if d.is_dir():
+                    count += link(d, f"{dest}.svg", f"{origin}.svg")
+
+    # categories and places: same folder, symbolic gets the -symbolic suffix
+    for ctx in ("categories", "places"):
+        for entries in meson_lists(src / ctx / "meson.build", "links"):
+            for entry in entries:
+                if len(entry) == 2:
+                    other, (origin, dest) = ctx, entry
+                else:  # places: [directory, origin, link] across contexts
+                    other, origin, dest = entry
+                for size in [str(s) for s in SIZES] + ["symbolic"]:
+                    sfx = "-symbolic" if size == "symbolic" else ""
+                    d = out / ctx / size
+                    target = f"{origin}{sfx}.svg" if other == ctx else f"../../{other}/{size}/{origin}{sfx}.svg"
+                    if (d / target).exists():
+                        d.mkdir(parents=True, exist_ok=True)
+                        count += link(d, f"{dest}{sfx}.svg", target)
+
+    # mimes
+    for entries in meson_lists(src / "mimes/meson.build", "mime_links"):
+        for origin, dest in entries:
+            for size in SIZES:
+                d = out / "mimes" / str(size)
+                if (d / f"{origin}.svg").exists():
+                    count += link(d, f"{dest}.svg", f"{origin}.svg")
+    return count
+
+
+# ------------------------------------------------------------ mime compositing
+
+def composite(top_path, base_path, target):
+    """Port of scripts/composite-svg.py: put the glyph's shapes over the base."""
+    # Keep the usual prefixes: QtSvg (unlike librsvg) matches attributes by
+    # qualified name, so an "ns3:href" instead of "xlink:href" breaks gradients.
+    ET.register_namespace("", SVG_NS)
+    for prefix, uri in XML_PREFIXES.items():
+        ET.register_namespace(prefix, uri)
+    ns = f"{{{SVG_NS}}}"
+    top = ET.parse(top_path).getroot()
+    base_tree = ET.parse(base_path)
+    base = base_tree.getroot()
+
+    top_defs = top.find(f"{ns}defs")
+    if top_defs is not None:
+        base_defs = base.find(f"{ns}defs")
+        if base_defs is None:
+            base_defs = ET.Element(f"{ns}defs")
+            base.insert(0, base_defs)
+        base_defs.extend(list(top_defs))
+    base.extend(el for el in top.findall(f"{ns}*") if el.tag not in (f"{ns}metadata", f"{ns}defs"))
+    base_tree.write(target, encoding="utf-8", xml_declaration=True, method="xml")
+
+
+def composite_mimes(src, out):
+    count = 0
+    for entries in meson_lists(src / "mimes/meson.build", "mime_types"):
+        for icon, base in entries:
+            for size in SIZES:
+                top = src / "mimes" / str(size) / f"{icon}.svg"
+                base_file = src / "mimes" / str(size) / f"{base}.svg"
+                if top.is_file() and base_file.is_file():
+                    target = out / "mimes" / str(size) / f"{icon}.svg"
+                    target.unlink()  # the copied glyph-only file
+                    composite(top, base_file, target)
+                    count += 1
+    return count
+
+
+# ----------------------------------------------------------------- index.theme
+
+def size_ranges(sizes):
+    """Non-overlapping MinSize/MaxSize per size directory.
+
+    elementary gives every directory MinSize=8, which is fine for GTK's 16/24
+    requests but makes KDE's frequent 22px request pick 16px art. Each size
+    here covers requests up to the midpoint to the next available size."""
+    ranges = {}
+    for i, size in enumerate(sizes):
+        lo = MIN_SIZE if i == 0 else ranges[sizes[i - 1]][1] + 1
+        hi = MAX_SIZE if i == len(sizes) - 1 else (size + sizes[i + 1]) // 2 - 1
+        ranges[size] = (lo, hi)
+    return ranges
+
+
+def write_index(out):
+    dirs, details = [], []
+    for ctx, context in CONTEXTS:
+        sizes = [s for s in SIZES if (out / ctx / str(s)).is_dir()]
+        ranges = size_ranges(sizes)
+        entries = [(str(s), s, *ranges[s]) for s in sizes]
+        if (out / ctx / "symbolic").is_dir():
+            entries.append(("symbolic", 16, MIN_SIZE, MAX_SIZE))
+        for scale in SCALES:
+            prefix = ctx if scale == 1 else f"{ctx}@{scale}x"
+            for sub, size, lo, hi in entries:
+                name = f"{prefix}/{sub}"
+                dirs.append(name)
+                details.append(
+                    f"[{name}]\nSize={size}\n"
+                    + (f"Scale={scale}\n" if scale > 1 else "")
+                    + f"Context={context}\nMinSize={lo}\nMaxSize={hi}\nType=Scalable\n"
+                )
+            if scale > 1:
+                (out / prefix).symlink_to(ctx)
+
+    header = f"""[Icon Theme]
+Name={THEME_NAME}
+Comment={COMMENT}
+Inherits=breeze,hicolor
+Example=folder
+FollowsColorScheme=true
+
+DesktopDefault=48
+DesktopSizes=16,22,32,48,64,128
+ToolbarDefault=22
+ToolbarSizes=16,22,32,48
+MainToolbarDefault=22
+MainToolbarSizes=16,22,32,48
+SmallDefault=16
+SmallSizes=16,22,32,48
+PanelDefault=48
+PanelSizes=16,22,32,48,64,128
+DialogDefault=32
+DialogSizes=16,22,32,48,64,128
+
+KDE-Extensions=.svg
+
+Directories={",".join(dirs)}
+"""
+    (out / "index.theme").write_text(header + "\n" + "\n".join(details), encoding="utf-8")
+    return len(dirs)
+
+
+# ----------------------------------------------------------------------- main
+
+def fresh_dir(path):
+    if path.exists():
+        if not (path / MARKER).exists():
+            sys.exit(f"refusing to delete {path}: it was not created by this script")
+        shutil.rmtree(path)
+    path.mkdir(parents=True)
+    (path / MARKER).touch()
+
+
+def build(src, out, breeze):
+    fresh_dir(out)
+    for ctx, _ in CONTEXTS:
+        shutil.copytree(src / ctx, out / ctx, symlinks=True,
+                        ignore=shutil.ignore_patterns("meson.build"))
+    shutil.copy2(src / "COPYING", out / "COPYING")
+    print(f"copied {len(CONTEXTS)} contexts")
+    print(f"composited {composite_mimes(src, out)} mimetype icons")
+    print(f"created {apply_links(src, out)} links from meson lists")
+
+    svgs = [p for p in out.rglob("*.svg") if not p.is_symlink()]
+    recolored = sum(recolor.convert_file(str(p)) for p in svgs)
+    print(f"recolored {recolored} of {len(svgs)} svg files for KDE color schemes")
+    print(f"generated {derived.wifi_levels(out)} Wi-Fi signal icons from elementary's Wi-Fi icon")
+
+    rules = aliases.read_rules(Path(__file__).resolve().parent / "kde-aliases.txt")
+    stats, report = aliases.apply(out, [c for c, _ in CONTEXTS], rules, breeze)
+    print("Plasma name aliases: " + ", ".join(f"{v} {k}" for k, v in stats.items()))
+    write_report(out.parent / "reports" / "fallbacks.txt", report)
+    print(f"wrote index.theme with {write_index(out)} directories")
+
+
+def write_report(path, report):
+    """List what the fallback policy decided, for review in kde-aliases.txt."""
+    path.parent.mkdir(exist_ok=True)
+    lines = [
+        "# Generated by tools/build.py. Breeze names this theme lacks, and what KDE",
+        "# would show instead (name<TAB>elementary icon). Override any line with a",
+        "# rule in tools/kde-aliases.txt (an elementary target, @breeze or @keep).",
+        "",
+        f"## kept: close elementary variant shown ({len(report['kept'])})",
+        *report["kept"],
+        "",
+        f"## forwarded to Breeze: the elementary fallback would mislead ({len(report['forwarded'])})",
+        *report["forwarded"],
+    ]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"fallback report: {path}")
+
+
+def monochrome_actions(out):
+    """Point each fixed-size action icon that has an elementary -symbolic twin
+    at that twin. Only the actions context changes; folders, devices, mimetypes
+    and apps keep their color art."""
+    symbolic = {}  # name-symbolic -> path, preferring the symbolic folders
+    for p in sorted(out.glob("*/symbolic/*-symbolic.svg")) + sorted(out.glob("*/[0-9]*/*-symbolic.svg")):
+        # only elementary's own art: skip the links forwarded to Breeze
+        if out.resolve() in p.resolve().parents:
+            symbolic.setdefault(p.stem, p)
+    swapped = 0
+    for size_dir in sorted(d for d in (out / "actions").iterdir() if d.name.isdigit()):
+        for icon in sorted(size_dir.glob("*.svg")):
+            twin = symbolic.get(f"{icon.stem}-symbolic")
+            if icon.stem.endswith("-symbolic") or twin is None:
+                continue
+            icon.unlink()
+            icon.symlink_to(os.path.relpath(twin, size_dir))
+            swapped += 1
+    return swapped
+
+
+def build_mono(color_out, mono_out):
+    fresh_dir(mono_out)
+    shutil.copytree(color_out, mono_out, symlinks=True, dirs_exist_ok=True)
+    print(f"{MONO_NAME}: swapped {monochrome_actions(mono_out)} action icons for monochrome")
+    index = mono_out / "index.theme"
+    text = index.read_text(encoding="utf-8")
+    text = text.replace(f"Name={THEME_NAME}\n", f"Name={MONO_NAME}\n", 1)
+    text = text.replace(f"Comment={COMMENT}\n", f"Comment={MONO_COMMENT}\n", 1)
+    index.write_text(text, encoding="utf-8")
+
+
+def install(out, name):
+    dest = Path.home() / ".local/share/icons" / name
+    fresh_dir(dest)
+    shutil.rmtree(dest)
+    shutil.copytree(out, dest, symlinks=True)
+    print(f"installed to {dest}")
+
+
+def main():
+    root = Path(__file__).resolve().parent.parent
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--src", type=Path, default=root / "icons")
+    ap.add_argument("--out-dir", type=Path, default=root,
+                    help="where the theme folders are written")
+    ap.add_argument("--breeze", type=Path, default=Path("/usr/share/icons/breeze"),
+                    help="installed Breeze theme, used for Plasma's icon names")
+    ap.add_argument("--breeze-cursors", type=Path, default=Path("/usr/share/icons/breeze_cursors"),
+                    help="installed Breeze cursors, used for cursor names elementary lacks")
+    ap.add_argument("--install", action="store_true",
+                    help="copy the themes to ~/.local/share/icons/")
+    args = ap.parse_args()
+    color_out = (args.out_dir / THEME_NAME).resolve()
+    mono_out = (args.out_dir / MONO_NAME).resolve()
+    print(f"== {THEME_NAME}")
+    build(args.src.resolve(), color_out, args.breeze)
+    print(f"== {MONO_NAME}")
+    build_mono(color_out, mono_out)
+    print(f"== {CURSOR_NAME}")
+    cursor_out = (args.out_dir / CURSOR_NAME).resolve()
+    fresh_dir(cursor_out)
+    stats = cursors.build(args.src.resolve() / "cursors", cursor_out, args.breeze_cursors,
+                          CURSOR_NAME, CURSOR_COMMENT)
+    print(", ".join(f"{v} {k}" for k, v in stats.items()))
+    if args.install:
+        install(color_out, THEME_NAME)
+        install(mono_out, MONO_NAME)
+        install(cursor_out, CURSOR_NAME)
+        cache = Path.home() / ".cache/icon-cache.kcache"
+        if cache.exists():
+            cache.unlink()
+        print("KDE icon cache cleared")
+
+
+if __name__ == "__main__":
+    main()
