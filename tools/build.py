@@ -37,6 +37,7 @@ THEME_NAME = "Elementary-KDE"
 MONO_NAME = "Elementary-KDE-Mono"
 CURSOR_NAME = "Elementary-KDE-Cursors"
 CURSOR_COMMENT = "elementary cursors for KDE Plasma (based on elementary icons, GPL-3.0+)"
+CREDITS = Path(__file__).resolve().parent.parent / "CREDITS.md"
 COMMENT = "elementary icons adapted for KDE Plasma (based on elementary icons, GPL-3.0+)"
 MONO_COMMENT = ("elementary icons adapted for KDE Plasma, with monochrome toolbar and menu "
                 "icons (based on elementary icons, GPL-3.0+)")
@@ -253,6 +254,7 @@ def build(src, out, breeze):
         shutil.copytree(src / ctx, out / ctx, symlinks=True,
                         ignore=shutil.ignore_patterns("meson.build"))
     shutil.copy2(src / "COPYING", out / "COPYING")
+    shutil.copy2(CREDITS, out / "CREDITS.md")
     print(f"copied {len(CONTEXTS)} contexts")
     print(f"composited {composite_mimes(src, out)} mimetype icons")
     print(f"created {apply_links(src, out)} links from meson lists")

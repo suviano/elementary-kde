@@ -158,6 +158,7 @@ def build(src, out, breeze_cursors, name, comment):
     stats["Breeze names forwarded to Breeze"] = forwarded
 
     shutil.copy2(src.parent / "COPYING", out / "COPYING")
+    shutil.copy2(Path(__file__).resolve().parent.parent / "CREDITS.md", out / "CREDITS.md")
     (out / "index.theme").write_text(
         f"[Icon Theme]\nName={name}\nComment={comment}\nInherits=breeze_cursors\n",
         encoding="utf-8")
