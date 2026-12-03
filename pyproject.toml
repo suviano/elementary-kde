@@ -1,0 +1,6 @@
+[tool.basedpyright]
+include = ["tools"]
+venvPath = "."
+venv = ".venv"
+pythonVersion = "3.14"
+executionEnvironments = [{ root = "tools", extraPaths = ["tools"] }]
