@@ -1,0 +1,19 @@
+# Tooling for building the Elementary-KDE themes: `mise install && mise run setup`
+[tools]
+python = "3.14.10"
+
+[env]
+# project-local virtualenv in .venv, created and activated by mise
+_.python.venv = { path = ".venv", create = true }
+
+[tasks.setup]
+description = "Install the Python dependencies into .venv"
+run = "python -m pip install --upgrade pip && python -m pip install -r requirements.txt"
+
+[tasks.build]
+description = "Build Elementary-KDE, Elementary-KDE-Mono and Elementary-KDE-Cursors"
+run = "python -I tools/build.py"
+
+[tasks.install]
+description = "Build the themes and install them to ~/.local/share/icons"
+run = "python -I tools/build.py --install"

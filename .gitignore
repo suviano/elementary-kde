@@ -1,2 +1,4 @@
 icons
 reports
+.venv
+__pycache__/

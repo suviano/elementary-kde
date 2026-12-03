@@ -1,0 +1,5 @@
+# Python dependencies of tools/build.py (installed by `mise run setup`)
+# PySide6 renders the SVG cursors into Xcursor images (tools/cursors.py).
+# Only QtSvg/QtGui are needed, so the Essentials wheel is enough (~260 MB
+# instead of ~700 MB for the full PySide6 with WebEngine and add-ons).
+PySide6-Essentials==6.12.1
