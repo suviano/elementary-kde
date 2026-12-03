@@ -13,40 +13,42 @@ Generated names follow GNOME's convention, network-wireless-signal-<level>-symbo
 and Plasma's names are pointed at them in kde-aliases.txt.
 """
 import re
+import xml.etree.ElementTree as ET
+from pathlib import Path
 
 from recolor import STYLESHEET
 
 LEVELS = {"none": 0, "weak": 1, "ok": 2, "good": 3, "excellent": 3}
 DIM = 0.3  # opacity of the parts that are "off"
 BADGE = 'transform="translate(9 9) scale(0.4375)"'  # 16 px icon -> 7 px corner badge
-BADGES = {
+BADGES: dict[str, tuple[str, str] | None] = {
     "": None,
     "-locked": ("status/symbolic/changes-prevent-symbolic.svg", "ColorScheme-Text"),
     "-limited": ("emblems/symbolic/emblem-important-symbolic.svg", "ColorScheme-NeutralText"),
 }
 
 
-def _path_data(svg_file):
-    paths = re.findall(r"""\sd\s*=\s*(['"])(.*?)\1""", svg_file.read_text(encoding="utf-8"), re.S)
+def _path_data(svg_file: Path) -> str:
+    paths: list[tuple[str, str]] = re.findall(r"""\sd\s*=\s*(['"])(.*?)\1""", svg_file.read_text(encoding="utf-8"), re.DOTALL)
     if len(paths) != 1:
         raise ValueError(f"{svg_file}: expected one path, found {len(paths)}")
     return " ".join(paths[0][1].split())
 
 
-def wifi_levels(out):
+def wifi_levels(out: Path) -> int:
     """Write the level icons into status/symbolic. Returns how many."""
     parts = re.split(r"(?<=Z)\s+(?=M)", _path_data(out / "devices/symbolic/network-wireless-symbolic.svg"))
     if len(parts) != 3:
         raise ValueError(f"network-wireless-symbolic: expected 3 shapes, found {len(parts)}")
     outer, middle, dot = parts
-    badges = {k: v and (_path_data(out / v[0]), v[1]) for k, v in BADGES.items()}
+    badges = {k: None if v is None else (_path_data(out / v[0]), v[1]) for k, v in BADGES.items()}
 
     count = 0
     for level, lit in LEVELS.items():
         shapes = [(dot, lit >= 1), (middle, lit >= 2), (outer, lit >= 3)]
         body = "".join(
-            f'\n  <path class="ColorScheme-Text" fill="currentColor"'
-            f'{"" if on else f" opacity={chr(34)}{DIM}{chr(34)}"} d="{d}"/>'
+            (f'\n  <path class="ColorScheme-Text" fill="currentColor"'
+             f'{"" if on else f" opacity={chr(34)}{DIM}{chr(34)}"} d="{d}"/>')
             for d, on in shapes)
         for suffix, badge in badges.items():
             extra = "" if badge is None else (
@@ -55,39 +57,42 @@ def wifi_levels(out):
                    f"\n  <defs>{STYLESHEET}</defs>{body}{extra}\n</svg>\n")
             target = out / "status/symbolic" / f"network-wireless-signal-{level}{suffix}-symbolic.svg"
             if not target.exists():
-                target.write_text(svg, encoding="utf-8")
+                _ = target.write_text(svg, encoding="utf-8")
                 count += 1
     return count
 
 
-def _write(out, rel, body):
+def _write(out: Path, rel: str, body: str) -> int:
     target = out / rel
     if target.exists():
         return 0
-    target.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">'
-                      f"\n  <defs>{STYLESHEET}</defs>{body}\n</svg>\n", encoding="utf-8")
+    _ = target.write_text((f'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">'
+                           f"\n  <defs>{STYLESHEET}</defs>{body}\n</svg>\n"), encoding="utf-8")
     return 1
 
 
-def flight_mode(out):
+def flight_mode(out: Path) -> int:
     """Airplane silhouette from elementary's color airplane-mode icon: its outline
     path (path28061) without the inner contour, filled with the text color.
     Writes airplane-mode-symbolic (on) and airplane-mode-disabled-symbolic (off)."""
-    import xml.etree.ElementTree as ET
     root = ET.parse(out / "status/48/airplane-mode.svg").getroot()
     parents = {child: parent for parent in root.iter() for child in parent}
     path = next((e for e in root.iter() if e.get("id") == "path28061"), None)
     if path is None:
         raise ValueError("airplane-mode.svg: silhouette path28061 not found")
-    outer = re.split(r"(?<=[zZ])\s*(?=[mM])", path.get("d").strip())[0]
-    transforms, node = [], path
+    d = path.get("d")
+    if d is None:
+        raise ValueError("airplane-mode.svg: path28061 has no path data")
+    outer = re.split(r"(?<=[zZ])\s*(?=[mM])", d.strip())[0]
+    transforms: list[str] = []
+    node = path
     while node in parents:  # carry the ancestors' transforms
         node = parents[node]
-        if node.get("transform"):
-            transforms.insert(0, node.get("transform"))
+        if transform := node.get("transform"):
+            transforms.insert(0, transform)
     # 48 px artwork -> 16 px, then the artwork's own transforms
-    groups = [f'<g transform="scale(0.3333333)">'] + [f'<g transform="{t}">' for t in transforms]
-    def plane(opacity):
+    groups = ['<g transform="scale(0.3333333)">'] + [f'<g transform="{t}">' for t in transforms]
+    def plane(opacity: float | None) -> str:
         op = "" if opacity is None else f' opacity="{opacity}"'
         return ("\n  " + "".join(groups) + f'<path class="ColorScheme-Text" fill="currentColor"{op} d="{outer}"/>'
                 + "</g>" * len(groups))
@@ -101,14 +106,14 @@ BARS = [(0.5, 11), (4.5, 8), (8.5, 5), (12.5, 2)]  # (x, top); 3 px wide, bottom
 LOCK_TOP_LEFT = 'transform="scale(0.4375)"'  # badge in the empty top-left corner
 
 
-def mobile_levels(out):
+def mobile_levels(out: Path) -> int:
     lock = _path_data(out / "status/symbolic/changes-prevent-symbolic.svg")
     count = 0
     for level, lit in {"none": 0, "weak": 1, "ok": 2, "good": 3, "excellent": 4}.items():
         body = "".join(
-            f'\n  <rect class="ColorScheme-Text" fill="currentColor"'
-            f'{"" if i < lit else f" opacity={chr(34)}{DIM}{chr(34)}"}'
-            f' x="{x}" y="{top}" width="3" height="{15 - top}" rx="1"/>'
+            (f'\n  <rect class="ColorScheme-Text" fill="currentColor"'
+             f'{"" if i < lit else f" opacity={chr(34)}{DIM}{chr(34)}"}'
+             f' x="{x}" y="{top}" width="3" height="{15 - top}" rx="1"/>')
             for i, (x, top) in enumerate(BARS))
         badge = (f'\n  <g {LOCK_TOP_LEFT}><path class="ColorScheme-Text" fill="currentColor" d="{lock}"/></g>')
         count += _write(out, f"status/symbolic/network-cellular-signal-{level}-symbolic.svg", body)
@@ -116,7 +121,7 @@ def mobile_levels(out):
     return count
 
 
-def bluetooth_tethering(out):
+def bluetooth_tethering(out: Path) -> int:
     """Internet over Bluetooth: elementary's Wi-Fi icon (small, lower left) next to
     its Bluetooth rune (right), the same arrangement as Breeze's icon. Shape
     bounds in 16 px units: Wi-Fi x 0.5-15.5 y 3-14.2, rune x 4-12 y 1-15."""
@@ -134,7 +139,7 @@ def bluetooth_tethering(out):
 # neighbours (clipboard: 14x16 px, 49% ink; Wi-Fi: 15x11, 22%). Each is the
 # elementary icon unchanged, scaled down around its centre. Only the names the
 # tray asks for are written, so toolbars keep the full-size originals.
-TRAY_VARIANTS = [
+TRAY_VARIANTS: list[tuple[str, str, float] | tuple[str, str, float, float]] = [
     # (new name, elementary source, scale[, opacity for "off" states])
     ("status/symbolic/klipper-symbolic", "actions/symbolic/edit-paste-symbolic", 0.8),
     ("status/symbolic/media-playback-playing", "actions/symbolic/media-playback-start-symbolic", 0.8),
@@ -150,10 +155,10 @@ TRAY_VARIANTS = [
     ("status/symbolic/network-bluetooth", "devices/symbolic/bluetooth-symbolic", 0.8),
     ("status/symbolic/network-bluetooth-inactive", "devices/symbolic/bluetooth-symbolic", 0.8, DIM),
 ]
-_ROOT_RE = re.compile(r"<svg\b[^>]*>", re.S)
+_ROOT_RE = re.compile(r"<svg\b[^>]*>", re.DOTALL)
 
 
-def tray_variants(out):
+def tray_variants(out: Path) -> int:
     count = 0
     for name, source, scale, *opacity in TRAY_VARIANTS:
         target = out / f"{name}.svg"
@@ -161,18 +166,20 @@ def tray_variants(out):
             continue
         text = (out / f"{source}.svg").resolve().read_text(encoding="utf-8")
         root = _ROOT_RE.search(text)
+        if root is None:
+            raise ValueError(f"{source}.svg: no <svg> element")
         size = re.search(r"""\bwidth\s*=\s*['"]([\d.]+)""", root.group(0))
         c = float(size.group(1)) / 2 if size else 8
         end = text.rindex("</svg>")
-        target.write_text(
-            f'{text[:root.end()]}<g transform="translate({c} {c}) scale({scale}) translate({-c} {-c})"'
-            f'{f" opacity={chr(34)}{opacity[0]}{chr(34)}" if opacity else ""}>'
-            f"{text[root.end():end]}</g>{text[end:]}", encoding="utf-8")
+        _ = target.write_text(
+            (f'{text[:root.end()]}<g transform="translate({c} {c}) scale({scale}) translate({-c} {-c})"'
+             f'{f" opacity={chr(34)}{opacity[0]}{chr(34)}" if opacity else ""}>'
+             f"{text[root.end():end]}</g>{text[end:]}"), encoding="utf-8")
         count += 1
     return count
 
 
-def brightness(out):
+def brightness(out: Path) -> int:
     """Panel versions of elementary's display-brightness-symbolic. The original
     is a hollow ring with hairline rays (15x15 px, 14% ink), which reads as
     thin and faint beside the solid Wi-Fi, bell and battery icons. Here the
@@ -185,10 +192,10 @@ def brightness(out):
              if (m := re.search(r"A ([\d.]+) \1 0 0 [01] ", s)) and float(m.group(1)) > 1}
     if len(radii) != 2:
         raise ValueError(f"display-brightness-symbolic: expected a ring of 2 circles, found {len(radii)}")
-    disc = subpaths[max(radii, key=radii.get)]  # the smaller circle (the hole) is left out
+    disc = subpaths[max(radii, key=lambda i: radii[i])]  # the smaller circle (the hole) is left out
     rays = " ".join(s for i, s in enumerate(subpaths) if i not in radii)
 
-    def sun(ray_opacity):
+    def sun(ray_opacity: float | None) -> str:
         op = "" if ray_opacity is None else f' opacity="{ray_opacity}"'
         return ('\n  <g transform="translate(0.5 -0.5)">'
                 f'<path class="ColorScheme-Text" fill="currentColor" d="{disc}"/>'

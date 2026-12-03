@@ -45,25 +45,25 @@ STYLESHEET = (
     "</style>"
 )
 
-TAG_RE = re.compile(r"<(?![/!?])[A-Za-z][^>]*>", re.S)
+TAG_RE = re.compile(r"<(?![/!?])[A-Za-z][^>]*>", re.DOTALL)
 GPA_ATTR_RE = re.compile(r"""\b(fill|stroke)\s*=\s*(['"])url\(#gpa:([a-z]+)\)[^'"]*\2""")
 LITERAL_ATTR_RE = re.compile(r"""\b(fill|stroke)\s*=\s*(['"])\s*([^'"]+?)\s*\2""")
-STYLE_ATTR_RE = re.compile(r"""\bstyle\s*=\s*(['"])(.*?)\1""", re.S)
+STYLE_ATTR_RE = re.compile(r"""\bstyle\s*=\s*(['"])(.*?)\1""", re.DOTALL)
 STYLE_PAINT_RE = re.compile(r"(?<![-\w])(fill|stroke)\s*:\s*([^;]+)")
-CLASS_ATTR_RE = re.compile(r"""\sclass\s*=\s*(['"])(.*?)\1""", re.S)
-COLOR_ATTR_RE = re.compile(r"""\scolor\s*=\s*(['"]).*?\1""", re.S)
-SVG_OPEN_RE = re.compile(r"<svg\b[^>]*>", re.S)
+CLASS_ATTR_RE = re.compile(r"""\sclass\s*=\s*(['"])(.*?)\1""", re.DOTALL)
+COLOR_ATTR_RE = re.compile(r"""\scolor\s*=\s*(['"]).*?\1""", re.DOTALL)
+SVG_OPEN_RE = re.compile(r"<svg\b[^>]*>", re.DOTALL)
 
 
-def _norm(color):
+def _norm(color: str) -> str:
     return re.sub(r"\s+", "", color).lower()
 
 
-def _literal_class(color):
+def _literal_class(color: str) -> str | None:
     return LITERAL_TO_CLASS.get(_norm(color))
 
 
-def _set_class(tag, cls):
+def _set_class(tag: str, cls: str) -> str:
     """Replace the tag's class attribute (elementary's own class names are
     meaningless outside GTK) or add one before the tag closes."""
     tag = COLOR_ATTR_RE.sub("", tag)
@@ -73,10 +73,10 @@ def _set_class(tag, cls):
     return f'{tag[:end].rstrip()} class="{cls}"{tag[end:]}'
 
 
-def _convert_tag(tag, allow_literals):
-    cls = None
+def _convert_tag(tag: str, allow_literals: bool) -> str:
+    cls: str | None = None
 
-    def gpa_sub(m):
+    def gpa_sub(m: re.Match[str]) -> str:
         nonlocal cls
         mapped = GPA_TO_CLASS.get(m.group(3))
         if mapped is None:
@@ -87,7 +87,7 @@ def _convert_tag(tag, allow_literals):
     tag = GPA_ATTR_RE.sub(gpa_sub, tag)
 
     if allow_literals:
-        def literal_sub(m):
+        def literal_sub(m: re.Match[str]) -> str:
             nonlocal cls
             mapped = _literal_class(m.group(3))
             if mapped is None:
@@ -97,8 +97,8 @@ def _convert_tag(tag, allow_literals):
 
         tag = LITERAL_ATTR_RE.sub(literal_sub, tag)
 
-        def style_sub(m):
-            def paint_sub(pm):
+        def style_sub(m: re.Match[str]) -> str:
+            def paint_sub(pm: re.Match[str]) -> str:
                 nonlocal cls
                 mapped = _literal_class(pm.group(2))
                 if mapped is None:
@@ -116,7 +116,7 @@ def _convert_tag(tag, allow_literals):
     return _set_class(tag, cls) if cls else tag
 
 
-def convert(svg_text, symbolic):
+def convert(svg_text: str, symbolic: bool) -> tuple[str, bool]:
     """Return (new_text, changed). `symbolic` enables the literal-color table."""
     uses_gpa = "url(#gpa:" in svg_text
     if not uses_gpa and not symbolic:
@@ -135,17 +135,17 @@ def convert(svg_text, symbolic):
     return out, True
 
 
-def convert_file(path):
+def convert_file(path: str) -> bool:
     with open(path, encoding="utf-8") as f:
         text = f.read()
     new, changed = convert(text, path.endswith("-symbolic.svg"))
     if changed:
         with open(path, "w", encoding="utf-8") as f:
-            f.write(new)
+            _ = f.write(new)
     return changed
 
 
-def main(argv):
+def main(argv: list[str]) -> None:
     changed = sum(convert_file(p) for p in argv[1:])
     print(f"recolored {changed} of {len(argv) - 1} files")
 

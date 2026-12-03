@@ -19,9 +19,12 @@ icon with the same name still wins.
    Breeze's icon when the meaning is lost (see fallback_is_wrong).
 """
 import fnmatch
-import os
 from collections import defaultdict
+from collections.abc import Container, Iterable
 from pathlib import Path
+
+Rule = tuple[str, str]  # (name pattern, elementary icon | @breeze | @keep)
+Report = dict[str, list[str]]
 
 # Breeze context folder -> elementary context folder
 CONTEXT_MAP = {
@@ -46,24 +49,25 @@ MEANING_WORDS = {
     "encrypt", "encrypted", "decrypt", "sign", "verify", "close", "remote",
     "share", "duplicate", "replace", "swap", "delete", "remove", "add",
 }
+MIME_DIR = Path("/usr/share/mime")
 AUTO_CONTEXTS = {"actions", "status", "devices", "places", "emblems", "categories", "preferences"}
 
 
-def read_rules(path):
-    rules = []
+def read_rules(path: Path) -> list[Rule]:
+    rules: list[Rule] = []
     for raw in Path(path).read_text(encoding="utf-8").splitlines():
         line = raw.split("#", 1)[0].split()
         if not line:
             continue
         if len(line) != 2:
             raise ValueError(f"{path}: bad line: {raw!r}")
-        rules.append(tuple(line))
+        rules.append((line[0], line[1]))
     return rules
 
 
-def index_breeze(breeze):
+def index_breeze(breeze: Path) -> dict[str, tuple[str, Path]]:
     """name -> (context, absolute file), choosing the preferred size."""
-    found = {}
+    found: dict[str, tuple[int, str, Path]] = {}
     rank = {s: i for i, s in enumerate(BREEZE_SIZE_PREF)}
     for ctx_dir in sorted(p for p in breeze.iterdir() if p.is_dir() and p.name in CONTEXT_MAP):
         for size_dir in ctx_dir.iterdir():
@@ -77,9 +81,9 @@ def index_breeze(breeze):
     return {n: (ctx, path) for n, (_, ctx, path) in found.items()}
 
 
-def index_theme(out, contexts):
+def index_theme(out: Path, contexts: Iterable[str]) -> defaultdict[str, set[tuple[str, str]]]:
     """name -> set of (context, size-folder) present in the built theme."""
-    where = defaultdict(set)
+    where: defaultdict[str, set[tuple[str, str]]] = defaultdict(set)
     for ctx in contexts:
         for size_dir in (out / ctx).iterdir():
             for f in size_dir.glob("*.svg"):
@@ -87,13 +91,13 @@ def index_theme(out, contexts):
     return where
 
 
-def kde_fallback(name, present):
+def kde_fallback(name: str, present: Container[str]) -> str | None:
     """The icon KDE picks inside this theme for a missing `name`, or None.
     Checked against kiconfinder6 on every Breeze name (Plasma 6.8)."""
     sym = name.endswith("-symbolic")
     base = name[: -len("-symbolic")] if sym else name
     parts = base.split("-")
-    seq = []
+    seq: list[str] = []
     for i in range(len(parts), 0, -1):  # at each level: "-symbolic" first, then plain
         stem = "-".join(parts[:i])
         seq += [stem + "-symbolic", stem] if sym else [stem]
@@ -103,10 +107,9 @@ def kde_fallback(name, present):
     return next((c for c in seq if c in present), None)
 
 
-def fallback_is_wrong(name, found):
+def fallback_is_wrong(name: str, found: str) -> bool:
     """True when showing `found` for `name` would mislead."""
-    strip = lambda n: n[: -len("-symbolic")] if n.endswith("-symbolic") else n
-    want, got = strip(name), strip(found)
+    want, got = name.removesuffix("-symbolic"), found.removesuffix("-symbolic")
     if name.endswith("-symbolic") and not found.endswith("-symbolic"):
         return True  # asked for monochrome, would get color art
     if not want.startswith(got + "-"):
@@ -116,69 +119,72 @@ def fallback_is_wrong(name, found):
     return bool(set(want[len(got) + 1:].split("-")) & MEANING_WORDS)
 
 
-def _link(path, target):
+def _link(path: Path, target: str | Path) -> bool:
     if path.exists() or path.is_symlink():
         return False
     path.symlink_to(target)
     return True
 
 
-def file_type_icons(mime_dir, present):
+def file_type_icons(mime_dir: Path, present: Container[str]) -> dict[str, str]:
     """icon name -> elementary icon for each MIME type whose own icon is not in
     `present`: an icon under one of the type's alias names (text-directory for
     text/vcard), then the generic icon, parent types, then <media>-x-generic."""
-    def table(name):
+    def table(name: str) -> list[str]:
         f = mime_dir / name
         return f.read_text(encoding="utf-8").splitlines() if f.exists() else []
-    icons = dict(l.split(":", 1) for l in table("icons") if ":" in l)
-    generic = dict(l.split(":", 1) for l in table("generic-icons") if ":" in l)
-    aliases = defaultdict(list)  # canonical type -> its older/alternative names
+    icons = {k: v for k, v in (line.split(":", 1) for line in table("icons") if ":" in line)}
+    generic = {k: v for k, v in (line.split(":", 1) for line in table("generic-icons") if ":" in line)}
+    aliases: defaultdict[str, list[str]] = defaultdict(list)  # canonical type -> its older/alternative names
     for line in table("aliases"):
         alias, canonical = line.split()
         aliases[canonical].append(alias)
-    parents = defaultdict(list)
+    parents: defaultdict[str, list[str]] = defaultdict(list)
     for line in table("subclasses"):
         child, parent = line.split()
         parents[child].append(parent)
-    icon = lambda t: icons.get(t, t.replace("/", "-"))
+    def icon(mime: str) -> str:
+        return icons.get(mime, mime.replace("/", "-"))
 
-    result = {}
+    result: dict[str, str] = {}
     for mime in " ".join(table("types")).split():
         name = icon(mime)
         if name in present:
             continue
-        ancestry, queue = [], [mime]  # the type, then its parents breadth first
+        ancestry: list[str] = []
+        queue = [mime]  # the type, then its parents breadth first
         while queue:
             cur = queue.pop(0)
             if cur not in ancestry:
                 ancestry.append(cur)
                 queue += parents.get(cur, [])
-        candidates = [icon(a) for a in sorted(aliases.get(mime, []))] + [generic.get(mime)]
+        candidates: list[str | None] = [icon(a) for a in sorted(aliases.get(mime, []))] + [generic.get(mime)]
         for cur in ancestry[1:]:
             candidates += [icon(cur), generic.get(cur)]
         candidates.append(mime.split("/")[0] + "-x-generic")
-        target = next((c for c in candidates if c in present), None)
+        target = next((c for c in candidates if c is not None and c in present), None)
         if target:
             result[name] = target
             if name.lower() not in present:  # Breeze also ships all-lowercase
-                result.setdefault(name.lower(), target)  # copies (…macroenabled.12)
+                _ = result.setdefault(name.lower(), target)  # copies (…macroenabled.12)
     return result
 
 
-def apply(out, contexts, rules, breeze, mime_dir=Path("/usr/share/mime")):
+def apply(out: Path, contexts: list[str], rules: list[Rule], breeze: Path,
+          mime_dir: Path = MIME_DIR) -> tuple[dict[str, int], Report]:
     if not breeze.is_dir():
         print(f"  warning: {breeze} not found; skipping Plasma name aliases")
         return {}, {"kept": [], "forwarded": [], "file_types": []}
     bz = index_breeze(breeze)
     theme = index_theme(out, contexts)
     own = set(theme)  # elementary's icons and its own links, before any alias
-    stats = defaultdict(int)
-    missing_targets = set()
+    stats: defaultdict[str, int] = defaultdict(int)
+    missing_targets: set[str] = set()
 
-    def has_small(name):
+    def has_small(name: str) -> bool:
         return any(size in SMALL for _, size in theme.get(name, ()))
 
-    def alias(name, target):
+    def alias(name: str, target: str) -> None:
         locs = theme.get(target)
         if not locs:
             missing_targets.add(target)
@@ -195,7 +201,7 @@ def apply(out, contexts, rules, breeze, mime_dir=Path("/usr/share/mime")):
                 made = True
         stats["mapped to elementary"] += made
 
-    def to_breeze(name):
+    def to_breeze(name: str) -> None:
         ctx, path = bz[name]
         ectx = CONTEXT_MAP[ctx]
         if _link(out / ectx / "symbolic" / f"{name}.svg", path):
@@ -204,7 +210,7 @@ def apply(out, contexts, rules, breeze, mime_dir=Path("/usr/share/mime")):
 
     # 1. explicit rules, first match wins
     names = sorted(set(bz) | {p for p, _ in rules if not any(c in p for c in "*?[")})
-    ruled = set()
+    ruled: set[str] = set()
     for name in names:
         if name.endswith("-rtl"):
             continue
@@ -221,7 +227,7 @@ def apply(out, contexts, rules, breeze, mime_dir=Path("/usr/share/mime")):
                 break
 
     # 1b. file types: elementary's icon for the type's family
-    file_types = []
+    file_types: list[str] = []
     for name, target in sorted(file_type_icons(mime_dir, own).items()):
         if name not in ruled and name not in theme:
             before = stats["mapped to elementary"]
@@ -242,7 +248,8 @@ def apply(out, contexts, rules, breeze, mime_dir=Path("/usr/share/mime")):
             stats["mapped to elementary"] = before
 
     # 3. fallback policy for every other Breeze name missing here
-    kept, forwarded = [], []
+    kept: list[str] = []
+    forwarded: list[str] = []
     # shortest names first, so each one sees its prefixes' final state
     for name in sorted(bz, key=lambda n: (n.count("-"), n)):
         if name in theme or name in ruled or name.endswith("-rtl"):
