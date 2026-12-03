@@ -15,5 +15,5 @@ description = "Build Elementary-KDE, Elementary-KDE-Mono and Elementary-KDE-Curs
 run = "python -I tools/build.py"
 
 [tasks.install]
-description = "Build the themes and install them to ~/.local/share/icons"
+description = "Build the themes; install icons to ~/.local/share/icons, cursors to ~/.icons"
 run = "python -I tools/build.py --install"

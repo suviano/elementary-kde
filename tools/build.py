@@ -322,8 +322,15 @@ def build_mono(color_out, mono_out):
     index.write_text(text, encoding="utf-8")
 
 
-def install(out, name):
-    dest = Path.home() / ".local/share/icons" / name
+ICON_DIR = Path.home() / ".local/share/icons"
+# Plasma 6.8's cursor settings (kcm_cursortheme, plasma-apply-cursortheme) do
+# not list cursor themes in ~/.local/share/icons unless XCURSOR_PATH is set,
+# so cursors go to ~/.icons, the folder its "Get New Cursors" also uses.
+CURSOR_DIR = Path.home() / ".icons"
+
+
+def install(out, name, base=ICON_DIR):
+    dest = base / name
     fresh_dir(dest)
     shutil.rmtree(dest)
     shutil.copytree(out, dest, symlinks=True)
@@ -341,7 +348,7 @@ def main():
     ap.add_argument("--breeze-cursors", type=Path, default=Path("/usr/share/icons/breeze_cursors"),
                     help="installed Breeze cursors, used for cursor names elementary lacks")
     ap.add_argument("--install", action="store_true",
-                    help="copy the themes to ~/.local/share/icons/")
+                    help="copy the icon themes to ~/.local/share/icons/ and the cursors to ~/.icons/")
     args = ap.parse_args()
     color_out = (args.out_dir / THEME_NAME).resolve()
     mono_out = (args.out_dir / MONO_NAME).resolve()
@@ -358,7 +365,11 @@ def main():
     if args.install:
         install(color_out, THEME_NAME)
         install(mono_out, MONO_NAME)
-        install(cursor_out, CURSOR_NAME)
+        install(cursor_out, CURSOR_NAME, CURSOR_DIR)
+        stale = ICON_DIR / CURSOR_NAME  # where earlier builds put the cursors
+        if (stale / MARKER).exists():
+            shutil.rmtree(stale)
+            print(f"removed the old copy in {stale}")
         cache = Path.home() / ".cache/icon-cache.kcache"
         if cache.exists():
             cache.unlink()
