@@ -261,6 +261,9 @@ def build(src, out, breeze):
     recolored = sum(recolor.convert_file(str(p)) for p in svgs)
     print(f"recolored {recolored} of {len(svgs)} svg files for KDE color schemes")
     print(f"generated {derived.wifi_levels(out)} Wi-Fi signal icons from elementary's Wi-Fi icon")
+    print(f"generated {derived.mobile_levels(out)} mobile-data, "
+          f"{derived.flight_mode(out)} flight-mode and "
+          f"{derived.bluetooth_tethering(out)} Bluetooth-tethering icons")
 
     rules = aliases.read_rules(Path(__file__).resolve().parent / "kde-aliases.txt")
     stats, report = aliases.apply(out, [c for c, _ in CONTEXTS], rules, breeze)

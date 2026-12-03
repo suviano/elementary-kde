@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <defs><style type="text/css" id="current-color-scheme">.ColorScheme-Text{color:#555761;}.ColorScheme-NeutralText{color:#f9c440;}.ColorScheme-NegativeText{color:#c6262e;}.ColorScheme-PositiveText{color:#68b723;}.ColorScheme-Highlight{color:#3689e6;}</style></defs>
+  <rect class="ColorScheme-Text" fill="currentColor" opacity="0.3" x="0.5" y="11" width="3" height="4" rx="1"/>
+  <rect class="ColorScheme-Text" fill="currentColor" opacity="0.3" x="4.5" y="8" width="3" height="7" rx="1"/>
+  <rect class="ColorScheme-Text" fill="currentColor" opacity="0.3" x="8.5" y="5" width="3" height="10" rx="1"/>
+  <rect class="ColorScheme-Text" fill="currentColor" opacity="0.3" x="12.5" y="2" width="3" height="13" rx="1"/>
+</svg>

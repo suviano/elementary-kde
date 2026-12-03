@@ -1,4 +1,6 @@
-"""Icons Plasma needs that elementary does not draw, derived from elementary art.
+"""Icons Plasma needs that elementary does not draw: Wi-Fi levels, flight mode
+and Bluetooth tethering derived from elementary art, mobile-data bars drawn in
+its style.
 
 Wi-Fi signal levels: elementary ships one monochrome Wi-Fi icon
 (network-wireless-symbolic: outer arc, middle arc, dot) and only full-color
@@ -56,3 +58,72 @@ def wifi_levels(out):
                 target.write_text(svg, encoding="utf-8")
                 count += 1
     return count
+
+
+def _write(out, rel, body):
+    target = out / rel
+    if target.exists():
+        return 0
+    target.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">'
+                      f"\n  <defs>{STYLESHEET}</defs>{body}\n</svg>\n", encoding="utf-8")
+    return 1
+
+
+def flight_mode(out):
+    """Airplane silhouette from elementary's color airplane-mode icon: its outline
+    path (path28061) without the inner contour, filled with the text color.
+    Writes airplane-mode-symbolic (on) and airplane-mode-disabled-symbolic (off)."""
+    import xml.etree.ElementTree as ET
+    root = ET.parse(out / "status/48/airplane-mode.svg").getroot()
+    parents = {child: parent for parent in root.iter() for child in parent}
+    path = next((e for e in root.iter() if e.get("id") == "path28061"), None)
+    if path is None:
+        raise ValueError("airplane-mode.svg: silhouette path28061 not found")
+    outer = re.split(r"(?<=[zZ])\s*(?=[mM])", path.get("d").strip())[0]
+    transforms, node = [], path
+    while node in parents:  # carry the ancestors' transforms
+        node = parents[node]
+        if node.get("transform"):
+            transforms.insert(0, node.get("transform"))
+    # 48 px artwork -> 16 px, then the artwork's own transforms
+    groups = [f'<g transform="scale(0.3333333)">'] + [f'<g transform="{t}">' for t in transforms]
+    def plane(opacity):
+        op = "" if opacity is None else f' opacity="{opacity}"'
+        return ("\n  " + "".join(groups) + f'<path class="ColorScheme-Text" fill="currentColor"{op} d="{outer}"/>'
+                + "</g>" * len(groups))
+    return (_write(out, "status/symbolic/airplane-mode-symbolic.svg", plane(None))
+            + _write(out, "status/symbolic/airplane-mode-disabled-symbolic.svg", plane(DIM)))
+
+
+# Mobile data: elementary has no signal-bar art, so these are drawn here in its
+# symbolic style (solid, rounded): four bars, lit by level, GNOME's names.
+BARS = [(0.5, 11), (4.5, 8), (8.5, 5), (12.5, 2)]  # (x, top); 3 px wide, bottom at 15
+LOCK_TOP_LEFT = 'transform="scale(0.4375)"'  # badge in the empty top-left corner
+
+
+def mobile_levels(out):
+    lock = _path_data(out / "status/symbolic/changes-prevent-symbolic.svg")
+    count = 0
+    for level, lit in {"none": 0, "weak": 1, "ok": 2, "good": 3, "excellent": 4}.items():
+        body = "".join(
+            f'\n  <rect class="ColorScheme-Text" fill="currentColor"'
+            f'{"" if i < lit else f" opacity={chr(34)}{DIM}{chr(34)}"}'
+            f' x="{x}" y="{top}" width="3" height="{15 - top}" rx="1"/>'
+            for i, (x, top) in enumerate(BARS))
+        badge = (f'\n  <g {LOCK_TOP_LEFT}><path class="ColorScheme-Text" fill="currentColor" d="{lock}"/></g>')
+        count += _write(out, f"status/symbolic/network-cellular-signal-{level}-symbolic.svg", body)
+        count += _write(out, f"status/symbolic/network-cellular-signal-{level}-locked-symbolic.svg", body + badge)
+    return count
+
+
+def bluetooth_tethering(out):
+    """Internet over Bluetooth: elementary's Wi-Fi icon (small, lower left) next to
+    its Bluetooth rune (right), the same arrangement as Breeze's icon. Shape
+    bounds in 16 px units: Wi-Fi x 0.5-15.5 y 3-14.2, rune x 4-12 y 1-15."""
+    wifi = _path_data(out / "devices/symbolic/network-wireless-symbolic.svg")
+    rune = _path_data(out / "devices/symbolic/bluetooth-symbolic.svg")
+    body = (f'\n  <g transform="translate(0 6) scale(0.6)">'
+            f'<path class="ColorScheme-Text" fill="currentColor" d="{wifi}"/></g>'
+            f'\n  <g transform="translate(6.7 -0.25) scale(0.75)">'
+            f'<path class="ColorScheme-Text" fill="currentColor" d="{rune}"/></g>')
+    return _write(out, "status/symbolic/network-wireless-bluetooth-symbolic.svg", body)

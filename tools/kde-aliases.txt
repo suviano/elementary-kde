@@ -86,10 +86,30 @@ network-wireless-disconnected*          network-wireless-signal-none-symbolic
 network-wireless-off*                   network-wireless-signal-none-symbolic
 network-wireless-on*                    network-wireless-symbolic
 network-wireless-hotspot*               network-wireless-hotspot-symbolic
-network-wireless-bluetooth*             @breeze
+network-wireless-bluetooth              network-wireless-bluetooth-symbolic
 network-wireless-*                      @breeze
+# Mobile data: bars drawn in elementary's style (tools/derived.py). Breeze's
+# technology labels (lte, 5g, umts...) are not drawn; each maps to its level.
+# 0 -> none, 20 -> weak, 40 -> ok, 60 -> good, 80/100 -> excellent
+network-mobile-0*locked*                network-cellular-signal-none-locked-symbolic
+network-mobile-20*locked*               network-cellular-signal-weak-locked-symbolic
+network-mobile-40*locked*               network-cellular-signal-ok-locked-symbolic
+network-mobile-60*locked*               network-cellular-signal-good-locked-symbolic
+network-mobile-80*locked*               network-cellular-signal-excellent-locked-symbolic
+network-mobile-100*locked*              network-cellular-signal-excellent-locked-symbolic
+network-mobile-0*                       network-cellular-signal-none-symbolic
+network-mobile-20*                      network-cellular-signal-weak-symbolic
+network-mobile-40*                      network-cellular-signal-ok-symbolic
+network-mobile-60*                      network-cellular-signal-good-symbolic
+network-mobile-80*                      network-cellular-signal-excellent-symbolic
+network-mobile-100*                     network-cellular-signal-excellent-symbolic
+network-mobile-on*                      network-cellular-signal-excellent-symbolic
+network-mobile-off*                     network-cellular-signal-none-symbolic
+network-mobile-available*               network-cellular-signal-none-symbolic
 network-mobile*                         @breeze
-network-flightmode*                     @breeze
+# Flight mode: plane from elementary's airplane-mode icon (tools/derived.py)
+network-flightmode-on*                  airplane-mode-symbolic
+network-flightmode-off*                 airplane-mode-disabled-symbolic
 network-limited*                        network-error-symbolic
 network-offline*                        network-offline-symbolic
 network-vpn*                            @breeze
