@@ -264,6 +264,8 @@ def build(src, out, breeze):
     print(f"generated {derived.mobile_levels(out)} mobile-data, "
           f"{derived.flight_mode(out)} flight-mode and "
           f"{derived.bluetooth_tethering(out)} Bluetooth-tethering icons")
+    print(f"generated {derived.tray_variants(out)} smaller tray versions of elementary icons")
+    print(f"generated {derived.brightness(out)} tray brightness icons")
 
     rules = aliases.read_rules(Path(__file__).resolve().parent / "kde-aliases.txt")
     stats, report = aliases.apply(out, [c for c, _ in CONTEXTS], rules, breeze)
@@ -285,6 +287,10 @@ def write_report(path, report):
         "",
         f"## forwarded to Breeze: the elementary fallback would mislead ({len(report['forwarded'])})",
         *report["forwarded"],
+        "",
+        f"## file types: elementary's icon for the type's family ({len(report['file_types'])})",
+        "# (alias name, then generic icon, parent type, <media>-x-generic; see aliases.py)",
+        *report["file_types"],
     ]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"fallback report: {path}")

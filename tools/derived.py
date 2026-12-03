@@ -127,3 +127,72 @@ def bluetooth_tethering(out):
             f'\n  <g transform="translate(6.7 -0.25) scale(0.75)">'
             f'<path class="ColorScheme-Text" fill="currentColor" d="{rune}"/></g>')
     return _write(out, "status/symbolic/network-wireless-bluetooth-symbolic.svg", body)
+
+
+# Panel/tray versions of elementary icons that are drawn edge to edge for
+# toolbars: in a row of status icons they look bigger and heavier than their
+# neighbours (clipboard: 14x16 px, 49% ink; Wi-Fi: 15x11, 22%). Each is the
+# elementary icon unchanged, scaled down around its centre. Only the names the
+# tray asks for are written, so toolbars keep the full-size originals.
+TRAY_VARIANTS = [
+    # (new name, elementary source, scale[, opacity for "off" states])
+    ("status/symbolic/klipper-symbolic", "actions/symbolic/edit-paste-symbolic", 0.8),
+    ("status/symbolic/media-playback-playing", "actions/symbolic/media-playback-start-symbolic", 0.8),
+    ("status/symbolic/media-playback-paused", "actions/symbolic/media-playback-pause-symbolic", 0.8),
+    ("status/symbolic/media-playback-stopped", "actions/symbolic/media-playback-stop-symbolic", 0.8),
+    ("status/symbolic/audio-volume-high", "status/symbolic/audio-volume-high-symbolic", 0.85),
+    ("status/symbolic/audio-volume-medium", "status/symbolic/audio-volume-medium-symbolic", 0.85),
+    ("status/symbolic/audio-volume-low", "status/symbolic/audio-volume-low-symbolic", 0.85),
+    ("status/symbolic/audio-volume-muted", "status/symbolic/audio-volume-muted-symbolic", 0.85),
+    # the rune is 14 px tall of 16 (Wi-Fi 11); "off" is the rune dimmed, like
+    # Wi-Fi and flight mode off (elementary's bluetooth-disabled is a faint
+    # 48 px line drawing)
+    ("status/symbolic/network-bluetooth", "devices/symbolic/bluetooth-symbolic", 0.8),
+    ("status/symbolic/network-bluetooth-inactive", "devices/symbolic/bluetooth-symbolic", 0.8, DIM),
+]
+_ROOT_RE = re.compile(r"<svg\b[^>]*>", re.S)
+
+
+def tray_variants(out):
+    count = 0
+    for name, source, scale, *opacity in TRAY_VARIANTS:
+        target = out / f"{name}.svg"
+        if target.exists():
+            continue
+        text = (out / f"{source}.svg").resolve().read_text(encoding="utf-8")
+        root = _ROOT_RE.search(text)
+        size = re.search(r"""\bwidth\s*=\s*['"]([\d.]+)""", root.group(0))
+        c = float(size.group(1)) / 2 if size else 8
+        end = text.rindex("</svg>")
+        target.write_text(
+            f'{text[:root.end()]}<g transform="translate({c} {c}) scale({scale}) translate({-c} {-c})"'
+            f'{f" opacity={chr(34)}{opacity[0]}{chr(34)}" if opacity else ""}>'
+            f"{text[root.end():end]}</g>{text[end:]}", encoding="utf-8")
+        count += 1
+    return count
+
+
+def brightness(out):
+    """Panel versions of elementary's display-brightness-symbolic. The original
+    is a hollow ring with hairline rays (15x15 px, 14% ink), which reads as
+    thin and faint beside the solid Wi-Fi, bell and battery icons. Here the
+    ring's inner circle is dropped (solid disc), the rays get a 0.5 px outline
+    in the same colour (1 -> 1.5 px), and the drawing, centred at (7.5, 8.5) in
+    the original, is moved to the centre. brightness-low dims the rays."""
+    d = _path_data(out / "status/symbolic/display-brightness-symbolic.svg")
+    subpaths = re.split(r"(?<=[zZ])\s*(?=[mM])", d)
+    radii = {i: float(m.group(1)) for i, s in enumerate(subpaths)
+             if (m := re.search(r"A ([\d.]+) \1 0 0 [01] ", s)) and float(m.group(1)) > 1}
+    if len(radii) != 2:
+        raise ValueError(f"display-brightness-symbolic: expected a ring of 2 circles, found {len(radii)}")
+    disc = subpaths[max(radii, key=radii.get)]  # the smaller circle (the hole) is left out
+    rays = " ".join(s for i, s in enumerate(subpaths) if i not in radii)
+
+    def sun(ray_opacity):
+        op = "" if ray_opacity is None else f' opacity="{ray_opacity}"'
+        return ('\n  <g transform="translate(0.5 -0.5)">'
+                f'<path class="ColorScheme-Text" fill="currentColor" d="{disc}"/>'
+                f'<path class="ColorScheme-Text" fill="currentColor" stroke="currentColor" '
+                f'stroke-width="0.5" stroke-linejoin="round"{op} d="{rays}"/></g>')
+    return (_write(out, "status/symbolic/brightness-high.svg", sun(None))
+            + _write(out, "status/symbolic/brightness-low.svg", sun(DIM)))

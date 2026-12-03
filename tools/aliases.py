@@ -8,6 +8,11 @@ icon with the same name still wins.
 1. Rules from kde-aliases.txt: a name -> an elementary icon, @breeze or @keep.
 2. Automatic: elementary ships "foo-symbolic" but no small "foo", and Breeze
    has a small "foo" (so Plasma asks for it by its plain name).
+   File types (mimetypes): every type in the shared MIME database that
+   elementary has no icon for gets elementary's icon for its family, the way
+   the freedesktop spec falls back: the type's generic icon (text-x-script,
+   x-office-document...), then a parent type's icon, then <media>-x-generic.
+   Without this, Dolphin shows Breeze's specific icon for most formats.
 3. Fallback policy: when a Breeze name is missing here, KDE shortens it at each
    "-" and takes the first elementary icon it finds (see kde_fallback). That
    is kept when it is a close variant (go-next-view -> go-next) and replaced by
@@ -118,12 +123,55 @@ def _link(path, target):
     return True
 
 
-def apply(out, contexts, rules, breeze):
+def file_type_icons(mime_dir, present):
+    """icon name -> elementary icon for each MIME type whose own icon is not in
+    `present`: an icon under one of the type's alias names (text-directory for
+    text/vcard), then the generic icon, parent types, then <media>-x-generic."""
+    def table(name):
+        f = mime_dir / name
+        return f.read_text(encoding="utf-8").splitlines() if f.exists() else []
+    icons = dict(l.split(":", 1) for l in table("icons") if ":" in l)
+    generic = dict(l.split(":", 1) for l in table("generic-icons") if ":" in l)
+    aliases = defaultdict(list)  # canonical type -> its older/alternative names
+    for line in table("aliases"):
+        alias, canonical = line.split()
+        aliases[canonical].append(alias)
+    parents = defaultdict(list)
+    for line in table("subclasses"):
+        child, parent = line.split()
+        parents[child].append(parent)
+    icon = lambda t: icons.get(t, t.replace("/", "-"))
+
+    result = {}
+    for mime in " ".join(table("types")).split():
+        name = icon(mime)
+        if name in present:
+            continue
+        ancestry, queue = [], [mime]  # the type, then its parents breadth first
+        while queue:
+            cur = queue.pop(0)
+            if cur not in ancestry:
+                ancestry.append(cur)
+                queue += parents.get(cur, [])
+        candidates = [icon(a) for a in sorted(aliases.get(mime, []))] + [generic.get(mime)]
+        for cur in ancestry[1:]:
+            candidates += [icon(cur), generic.get(cur)]
+        candidates.append(mime.split("/")[0] + "-x-generic")
+        target = next((c for c in candidates if c in present), None)
+        if target:
+            result[name] = target
+            if name.lower() not in present:  # Breeze also ships all-lowercase
+                result.setdefault(name.lower(), target)  # copies (…macroenabled.12)
+    return result
+
+
+def apply(out, contexts, rules, breeze, mime_dir=Path("/usr/share/mime")):
     if not breeze.is_dir():
         print(f"  warning: {breeze} not found; skipping Plasma name aliases")
-        return {}
+        return {}, {"kept": [], "forwarded": [], "file_types": []}
     bz = index_breeze(breeze)
     theme = index_theme(out, contexts)
+    own = set(theme)  # elementary's icons and its own links, before any alias
     stats = defaultdict(int)
     missing_targets = set()
 
@@ -172,6 +220,16 @@ def apply(out, contexts, rules, breeze):
                     alias(name, target)
                 break
 
+    # 1b. file types: elementary's icon for the type's family
+    file_types = []
+    for name, target in sorted(file_type_icons(mime_dir, own).items()):
+        if name not in ruled and name not in theme:
+            before = stats["mapped to elementary"]
+            alias(name, target)
+            file_types.append(f"{name}\t{target}")
+            stats["file types"] += stats["mapped to elementary"] - before
+            stats["mapped to elementary"] = before
+
     # 2. automatic plain name -> elementary's -symbolic icon
     for name in sorted(theme):
         if not name.endswith("-symbolic"):
@@ -202,4 +260,4 @@ def apply(out, contexts, rules, breeze):
 
     for t in sorted(missing_targets):
         print(f"  warning: alias target {t!r} does not exist in the theme")
-    return dict(stats), {"kept": kept, "forwarded": forwarded}
+    return dict(stats), {"kept": kept, "forwarded": forwarded, "file_types": file_types}

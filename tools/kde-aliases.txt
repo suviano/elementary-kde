@@ -18,10 +18,13 @@
 # panel/tray sizes while elementary's large color icons still win at 32 px+.
 
 # ---- volume (plasma-pa) ---------------------------------------------------
-audio-volume-high*                      audio-volume-high-symbolic
-audio-volume-medium*                    audio-volume-medium-symbolic
-audio-volume-low*                       audio-volume-low-symbolic
-audio-volume-muted*                     audio-volume-muted-symbolic
+# Plain audio-volume-* and the tray's media/clipboard names point at smaller
+# panel versions (tools/derived.py, TRAY_VARIANTS); the -symbolic originals
+# stay full size for apps and toolbars.
+audio-volume-high*                      audio-volume-high
+audio-volume-medium*                    audio-volume-medium
+audio-volume-low*                       audio-volume-low
+audio-volume-muted*                     audio-volume-muted
 microphone-sensitivity-muted*           microphone-sensitivity-muted-symbolic
 microphone-sensitivity-*                audio-input-microphone-symbolic
 audio-on*                               audio-speakers-symbolic
@@ -115,8 +118,9 @@ network-offline*                        network-offline-symbolic
 network-vpn*                            @breeze
 
 # ---- bluetooth ------------------------------------------------------------
-network-bluetooth-inactive*             bluetooth-disabled-symbolic
-network-bluetooth*                      bluetooth-symbolic
+# panel versions of elementary's rune (tools/derived.py, TRAY_VARIANTS)
+network-bluetooth-inactive*             network-bluetooth-inactive
+network-bluetooth*                      network-bluetooth
 preferences-system-bluetooth-inactive*  bluetooth-disabled-symbolic
 preferences-system-bluetooth*           bluetooth-symbolic
 
@@ -137,6 +141,9 @@ update-none*                            @breeze
 update-busy*                            @breeze
 
 # ---- brightness / night color --------------------------------------------
+# solid-centre panel versions of elementary's sun (tools/derived.py)
+brightness-high*                        brightness-high
+brightness-low*                         brightness-low
 brightness-*                            display-brightness-symbolic
 redshift-status-*                       @breeze
 
@@ -144,11 +151,11 @@ redshift-status-*                       @breeze
 input-caps-on*                          caps-lock-symbolic
 input-keyboard-virtual*                 @breeze
 input-keyboard-brightness*              keyboard-brightness-symbolic
-media-playback-playing*                 media-playback-start-symbolic
-media-playback-paused*                  media-playback-pause-symbolic
-media-playback-stopped*                 media-playback-stop-symbolic
+media-playback-playing*                 media-playback-playing
+media-playback-paused*                  media-playback-paused
+media-playback-stopped*                 media-playback-stopped
 device-notifier*                        drive-removable-media-symbolic
-klipper*                                edit-paste-symbolic
+klipper*                                klipper-symbolic
 
 # ---- KDE applications -> elementary app art --------------------------------
 # Literal names (not globs), so they also apply to names that only hicolor
