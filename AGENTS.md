@@ -28,6 +28,8 @@ mise run install                 # build, then copy to ~/.local/share/icons and 
 
 `tools/recolor.py FILE.svg ...` can be run standalone to recolor SVGs in place.
 
+`dev/` holds tools for icon-coverage work (not part of the build): measure which Breeze names still fall through, rank them by use in installed KDE software, render Breeze-vs-elementary contact sheets, dry-run alias rules, and resolve names with `kiconfinder6` in a sandbox. See `dev/README.md`. Ongoing work, decisions and the method are tracked in `TODO.md`.
+
 There is no test suite. Type checking is basedpyright (configured in `pyproject.toml`, `tools/` as the root); formatting/linting uses ruff with default settings. Verification is visual: build, install, and look at Plasma (panel, tray, Dolphin, cursors).
 
 ## Build pipeline (`tools/build.py`)
