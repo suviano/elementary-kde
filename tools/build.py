@@ -18,6 +18,10 @@ Steps (replacing elementary's meson build, which targets GTK):
   4b. alias Plasma's panel/tray icon names (tools/aliases.py, kde-aliases.txt)
   5. write a KDE-flavoured index.theme and the @2x/@3x scale symlinks
   6. copy to the Mono variant and swap its action icons (monochrome_actions)
+  7. colorful tray icons in Elementary-KDE only (tools/colortray.py,
+     kde-tray-color.txt); Mono keeps the monochrome tray
+  8. in Elementary-KDE, swap the few action icons drawn as dark grey glyphs
+     (invisible on dark themes) for their -symbolic twins (dark_glyph_actions)
 """
 import argparse
 import os
@@ -31,6 +35,7 @@ from typing import Protocol, cast
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import aliases
+import colortray
 import cursors
 import derived
 import recolor
@@ -252,7 +257,8 @@ def fresh_dir(path: Path) -> None:
     (path / MARKER).touch()
 
 
-def build(src: Path, out: Path, breeze: Path) -> None:
+def build(src: Path, out: Path, breeze: Path) -> set[str]:
+    """Build the color theme; returns the names elementary draws at a small size."""
     fresh_dir(out)
     for ctx, _ in CONTEXTS:
         _ = shutil.copytree(src / ctx, out / ctx, symlinks=True,
@@ -262,6 +268,7 @@ def build(src: Path, out: Path, breeze: Path) -> None:
     print(f"copied {len(CONTEXTS)} contexts")
     print(f"composited {composite_mimes(src, out)} mimetype icons")
     print(f"created {apply_links(src, out)} links from meson lists")
+    own_small = {f.stem for f in out.glob("*/*/*.svg") if f.parent.name in ("16", "24", "symbolic")}
 
     svgs = [p for p in out.rglob("*.svg") if not p.is_symlink()]
     recolored = sum(recolor.convert_file(str(p)) for p in svgs)
@@ -282,6 +289,7 @@ def build(src: Path, out: Path, breeze: Path) -> None:
     print("Plasma name aliases: " + ", ".join(f"{v} {k}" for k, v in stats.items()))
     write_report(out.parent / "reports" / "fallbacks.txt", report)
     print(f"wrote index.theme with {write_index(out)} directories")
+    return own_small
 
 
 def write_report(path: Path, report: aliases.Report) -> None:
@@ -306,10 +314,10 @@ def write_report(path: Path, report: aliases.Report) -> None:
     print(f"fallback report: {path}")
 
 
-def monochrome_actions(out: Path) -> int:
+def monochrome_actions(out: Path, only: set[str] | None = None) -> int:
     """Point each fixed-size action icon that has an elementary -symbolic twin
-    at that twin. Only the actions context changes; folders, devices, mimetypes
-    and apps keep their color art."""
+    at that twin (only the names in `only`, if given). Only the actions context
+    changes; folders, devices, mimetypes and apps keep their color art."""
     symbolic: dict[str, Path] = {}  # name-symbolic -> path, preferring the symbolic folders
     for p in sorted(out.glob("*/symbolic/*-symbolic.svg")) + sorted(out.glob("*/[0-9]*/*-symbolic.svg")):
         # only elementary's own art: skip the links forwarded to Breeze
@@ -319,12 +327,52 @@ def monochrome_actions(out: Path) -> int:
     for size_dir in sorted(d for d in (out / "actions").iterdir() if d.name.isdigit()):
         for icon in sorted(size_dir.glob("*.svg")):
             twin = symbolic.get(f"{icon.stem}-symbolic")
-            if icon.stem.endswith("-symbolic") or twin is None:
+            if icon.stem.endswith("-symbolic") or twin is None or (only is not None and icon.stem not in only):
                 continue
             icon.unlink()
             icon.symlink_to(os.path.relpath(twin, size_dir))
             swapped += 1
     return swapped
+
+
+DARK_GLYPH = 0.6  # share of an icon's ink that is dark grey, above which it vanishes on dark themes
+
+
+def dark_glyph_actions(out: Path) -> set[str]:
+    """Color action icons drawn as dark grey glyphs for light GTK themes (the
+    window-close cross, text formatting, justify lines): rendered at 16 and 24
+    px, the share of their ink that is dark (luminance < 0.4) and unsaturated.
+    elementary's other action icons have light highlights or colour and read
+    on dark backgrounds too."""
+    _ = os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PySide6.QtCore import QRectF, QtMsgType, qInstallMessageHandler
+    from PySide6.QtGui import QGuiApplication, QImage, QPainter
+    from PySide6.QtSvg import QSvgRenderer
+    _app = QGuiApplication.instance() or QGuiApplication([])
+    _ = qInstallMessageHandler(lambda kind, _ctx, msg: None if kind != QtMsgType.QtFatalMsg else print(msg))
+    twins = {p.stem for p in out.glob("*/symbolic/*-symbolic.svg")}
+    dark: set[str] = set()
+    for size in (16, 24):
+        for icon in sorted((out / "actions" / str(size)).glob("*.svg")):
+            if icon.stem.endswith("-symbolic") or f"{icon.stem}-symbolic" not in twins:
+                continue
+            img = QImage(size, size, QImage.Format.Format_ARGB32)
+            img.fill(0)
+            painter = QPainter(img)
+            QSvgRenderer(str(icon)).render(painter, QRectF(0, 0, size, size))
+            _ = painter.end()
+            ink = grey = 0.0
+            for y in range(size):
+                for x in range(size):
+                    c = img.pixelColor(x, y)
+                    a = c.alphaF()
+                    lum = 0.2126 * c.redF() + 0.7152 * c.greenF() + 0.0722 * c.blueF()
+                    ink += a
+                    grey += a * (lum < 0.4 and c.hsvSaturationF() < 0.25)
+            if ink and grey / ink >= DARK_GLYPH:
+                dark.add(icon.stem)
+    _ = qInstallMessageHandler(None)
+    return dark
 
 
 def build_mono(color_out: Path, mono_out: Path) -> None:
@@ -378,9 +426,15 @@ def main() -> None:
     color_out = (args.out_dir / THEME_NAME).resolve()
     mono_out = (args.out_dir / MONO_NAME).resolve()
     print(f"== {THEME_NAME}")
-    build(args.src.resolve(), color_out, args.breeze)
+    own_small = build(args.src.resolve(), color_out, args.breeze)
     print(f"== {MONO_NAME}")
     build_mono(color_out, mono_out)
+    print(f"== {THEME_NAME}: colorful tray")
+    rules = aliases.read_rules(Path(__file__).resolve().parent / "kde-tray-color.txt")
+    stats = colortray.apply(color_out, rules, args.breeze, own_small, XML_PREFIXES)
+    print("tray: " + ", ".join(f"{v} {k}" for k, v in stats.items()))
+    dark = dark_glyph_actions(color_out)
+    print(f"swapped {monochrome_actions(color_out, dark)} dark-glyph action icons for monochrome: {' '.join(sorted(dark))}")
     print(f"== {CURSOR_NAME}")
     cursor_out = (args.out_dir / CURSOR_NAME).resolve()
     fresh_dir(cursor_out)

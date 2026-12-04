@@ -284,14 +284,7 @@ def brightness(out: Path) -> int:
     ring's inner circle is dropped (solid disc), the rays get a 0.5 px outline
     in the same colour (1 -> 1.5 px), and the drawing, centred at (7.5, 8.5) in
     the original, is moved to the centre. brightness-low dims the rays."""
-    d = _path_data(out / "status/symbolic/display-brightness-symbolic.svg")
-    subpaths = re.split(r"(?<=[zZ])\s*(?=[mM])", d)
-    radii = {i: float(m.group(1)) for i, s in enumerate(subpaths)
-             if (m := re.search(r"A ([\d.]+) \1 0 0 [01] ", s)) and float(m.group(1)) > 1}
-    if len(radii) != 2:
-        raise ValueError(f"display-brightness-symbolic: expected a ring of 2 circles, found {len(radii)}")
-    disc = subpaths[max(radii, key=lambda i: radii[i])]  # the smaller circle (the hole) is left out
-    rays = " ".join(s for i, s in enumerate(subpaths) if i not in radii)
+    disc, rays = sun_shapes(out)
 
     def sun(ray_opacity: float | None) -> str:
         op = "" if ray_opacity is None else f' opacity="{ray_opacity}"'
@@ -301,3 +294,16 @@ def brightness(out: Path) -> int:
                 f'stroke-width="0.5" stroke-linejoin="round"{op} d="{rays}"/></g>')
     return (_write(out, "status/symbolic/brightness-high.svg", sun(None))
             + _write(out, "status/symbolic/brightness-low.svg", sun(DIM)))
+
+
+def sun_shapes(out: Path) -> tuple[str, str]:
+    """(solid disc, rays) path data from elementary's display-brightness-symbolic."""
+    d = _path_data(out / "status/symbolic/display-brightness-symbolic.svg")
+    subpaths = re.split(r"(?<=[zZ])\s*(?=[mM])", d)
+    radii = {i: float(m.group(1)) for i, s in enumerate(subpaths)
+             if (m := re.search(r"A ([\d.]+) \1 0 0 [01] ", s)) and float(m.group(1)) > 1}
+    if len(radii) != 2:
+        raise ValueError(f"display-brightness-symbolic: expected a ring of 2 circles, found {len(radii)}")
+    disc = subpaths[max(radii, key=lambda i: radii[i])]  # the smaller circle (the hole) is left out
+    rays = " ".join(s for i, s in enumerate(subpaths) if i not in radii)
+    return disc, rays

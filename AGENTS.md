@@ -6,8 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A repackaging of upstream [elementary icons](https://github.com/elementary/icons) for KDE Plasma. A Python build (`tools/`) turns elementary's GTK/meson source tree into three themes, which are **generated output but committed to git**:
 
-- `Elementary-KDE/`: full-color action icons
-- `Elementary-KDE-Mono/`: same, but action icons swapped for elementary's `-symbolic` twins so toolbars follow the color scheme
+- `Elementary-KDE/`: full-color action icons and a colorful tray
+- `Elementary-KDE-Mono/`: same, but action icons swapped for elementary's `-symbolic` twins and a monochrome tray, so toolbars and panel follow the color scheme
 - `Elementary-KDE-Cursors/`: elementary cursors as a Plasma 6 cursor theme (SVG + Xcursor)
 
 `icons/` is a git-ignored clone of upstream (`git@github.com:elementary/icons.git`) and is the build input. `reports/` is git-ignored (fallback report and screenshots).
@@ -42,6 +42,8 @@ The build replaces elementary's meson build, reading upstream's `meson.build` fi
 6. `aliases.py` + `kde-aliases.txt`: map Plasma/Breeze icon names onto elementary icons (details below). Writes `reports/fallbacks.txt`.
 7. Write a KDE `index.theme` (non-overlapping MinSize/MaxSize per size dir so KDE's 22px request doesn't get 16px art; `Inherits=breeze,hicolor`) and `@2x`/`@3x` symlinks.
 8. Copy to the Mono variant and relink action icons to `-symbolic` twins (`monochrome_actions`).
+   After the copy, `colortray.py` + `kde-tray-color.txt` relink Plasma's tray names in `Elementary-KDE` only (battery, Wi-Fi, wired, Bluetooth, notifications, updates, clipboard, media) to elementary's full-color art; faded/badged variants (`:dim`, `:locked`, `:limited`, `:dot`) go to unlisted `<context>/tray/` folders. Mono keeps the monochrome tray. Names elementary draws itself at 16/24px are never replaced. Brightness is drawn there as the panel sun in elementary's yellow/orange.
+   Then `dark_glyph_actions` renders the color action icons with PySide6 and swaps those drawn as dark grey glyphs (window-close, text formatting, justify; invisible on dark themes) for their `-symbolic` twins, in `Elementary-KDE` only.
 9. `cursors.py`: build the cursor theme, rendering Xcursor images with PySide6/QtSvg and linking to Breeze cursors for names elementary lacks.
 
 ### Icon name aliasing (`aliases.py`, `kde-aliases.txt`)
