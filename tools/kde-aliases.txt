@@ -125,20 +125,25 @@ preferences-system-bluetooth-inactive*  bluetooth-disabled-symbolic
 preferences-system-bluetooth*           bluetooth-symbolic
 
 # ---- notifications --------------------------------------------------------
-notification-active*                    notification-new-symbolic
-notification-inactive*                  notification-symbolic
-notification-empty*                     notification-symbolic
-notification-disabled*                  notification-disabled-symbolic
+# panel versions of elementary's bell, the same bell in every state
+# (tools/derived.py, notifications)
+notification-active*                    notification-active
+notification-inactive*                  notification-inactive
+notification-empty*                     notification-inactive
+notification-disabled*                  notification-disabled
 notification-progress-*                 @breeze
-notifications-disabled*                 notification-disabled-symbolic
-notifications*                          notification-symbolic
+notifications-disabled*                 notification-disabled
+notifications*                          notification-inactive
 
 # ---- software updates (discover notifier) ---------------------------------
-update-high*                            software-update-urgent-symbolic
-update-medium*                          software-update-available-symbolic
-update-low*                             software-update-available-symbolic
-update-none*                            @breeze
+# panel versions of elementary's update badge, one family for every state
+# (tools/derived.py, updates)
+update-high*                            update-high
+update-medium*                          update-medium
+update-low*                             update-low
+update-none*                            update-none
 update-busy*                            @breeze
+system-reboot-update*                   system-reboot-update
 
 # ---- brightness / night color --------------------------------------------
 # solid-centre panel versions of elementary's sun (tools/derived.py)
@@ -154,7 +159,11 @@ input-keyboard-brightness*              keyboard-brightness-symbolic
 media-playback-playing*                 media-playback-playing
 media-playback-paused*                  media-playback-paused
 media-playback-stopped*                 media-playback-stopped
+# Disks & Devices: its own icon, then the latest device's icon + "-symbolic";
+# the device icons are scaled for the panel (tools/derived.py, devices)
 device-notifier*                        drive-removable-media-symbolic
+drive-removable-media-usb-pendrive*     drive-removable-media-usb-symbolic
+media-flash-*                           media-flash-symbolic
 klipper*                                klipper-symbolic
 
 # ---- KDE applications -> elementary app art --------------------------------

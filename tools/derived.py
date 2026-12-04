@@ -158,6 +158,19 @@ TRAY_VARIANTS: list[tuple[str, str, float] | tuple[str, str, float, float]] = [
 _ROOT_RE = re.compile(r"<svg\b[^>]*>", re.DOTALL)
 
 
+def _scaled(text: str, source: str, scale: float, opacity: float | None = None) -> str:
+    """The whole SVG drawing wrapped in a group scaled around its centre."""
+    root = _ROOT_RE.search(text)
+    if root is None:
+        raise ValueError(f"{source}: no <svg> element")
+    size = re.search(r"""\bwidth\s*=\s*['"]([\d.]+)""", root.group(0))
+    c = float(size.group(1)) / 2 if size else 8
+    end = text.rindex("</svg>")
+    return (f'{text[:root.end()]}<g transform="translate({c} {c}) scale({scale}) translate({-c} {-c})"'
+            f'{"" if opacity is None else f" opacity={chr(34)}{opacity}{chr(34)}"}>'
+            f"{text[root.end():end]}</g>{text[end:]}")
+
+
 def tray_variants(out: Path) -> int:
     count = 0
     for name, source, scale, *opacity in TRAY_VARIANTS:
@@ -165,16 +178,101 @@ def tray_variants(out: Path) -> int:
         if target.exists():
             continue
         text = (out / f"{source}.svg").resolve().read_text(encoding="utf-8")
-        root = _ROOT_RE.search(text)
-        if root is None:
-            raise ValueError(f"{source}.svg: no <svg> element")
-        size = re.search(r"""\bwidth\s*=\s*['"]([\d.]+)""", root.group(0))
-        c = float(size.group(1)) / 2 if size else 8
-        end = text.rindex("</svg>")
-        _ = target.write_text(
-            (f'{text[:root.end()]}<g transform="translate({c} {c}) scale({scale}) translate({-c} {-c})"'
-             f'{f" opacity={chr(34)}{opacity[0]}{chr(34)}" if opacity else ""}>'
-             f"{text[root.end():end]}</g>{text[end:]}"), encoding="utf-8")
+        _ = target.write_text(_scaled(text, source, scale, opacity[0] if opacity else None), encoding="utf-8")
+        count += 1
+    return count
+
+
+# Devices the "Disks & Devices" applet can show in the panel: it asks for the
+# most recently plugged-in device's icon with "-symbolic" added, so these are
+# the monochrome icons Solid's device names reach. elementary draws them edge
+# to edge (a 16x16 box for drives), bigger than the bell and update badge
+# beside them, so they are scaled down in place like the tray's other icons.
+# This also makes them slightly smaller where other apps ask for -symbolic
+# device icons (GTK sidebars); Dolphin asks for the color ones.
+PANEL_DEVICES = [
+    "drive-removable-media", "drive-removable-media-usb", "drive-harddisk", "drive-harddisk-usb",
+    "drive-harddisk-solidstate", "drive-harddisk-ieee1394", "drive-multidisk", "drive-optical",
+    "media-optical", "media-flash", "media-floppy", "media-zip", "media-tape",
+    "phone", "camera-photo", "multimedia-player",
+]
+
+
+def devices(out: Path) -> int:
+    """Scale the panel devices, each real file once (links follow). The
+    applet's own icon, device-notifier, links to the removable drive."""
+    done: set[Path] = set()
+    for name in PANEL_DEVICES:
+        real = (out / "devices/symbolic" / f"{name}-symbolic.svg").resolve()
+        if real in done or not real.is_relative_to(out.resolve()):
+            continue
+        _ = real.write_text(_scaled(real.read_text(encoding="utf-8"), real.name, 0.85), encoding="utf-8")
+        done.add(real)
+    return len(done)
+
+
+PANEL_SCALE = 'transform="translate(8 8) scale(0.85) translate(-8 -8)"'  # like the volume icons
+
+
+def _panel(d: str, opacity: float | None = None) -> str:
+    """One elementary shape in the text colour, scaled for the panel."""
+    op = "" if opacity is None else f' opacity="{opacity}"'
+    return f'\n  <g {PANEL_SCALE}{op}><path class="ColorScheme-Text" fill="currentColor" d="{d}"/></g>'
+
+
+def _with_dot(d: str, cx: float, cy: float, r: float = 2.5, gap: float = 1.0) -> str:
+    """The shape for the panel with a red status dot, cut out of the shape with
+    a gap around it so it reads on dark and light panels alike."""
+    return ('\n  <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16">'
+            '<rect width="16" height="16" fill="#fff"/>'
+            f'<circle cx="{cx}" cy="{cy}" r="{r + gap}" fill="#000"/></mask>'
+            f'\n  <g mask="url(#cut)">{_panel(d)}</g>'
+            f'\n  <circle class="ColorScheme-NegativeText" fill="currentColor" cx="{cx}" cy="{cy}" r="{r}"/>')
+
+
+def updates(out: Path) -> int:
+    """Panel icons for Discover's update notifier, one family for every state.
+    elementary's badge (software-update-available-symbolic) is drawn edge to
+    edge (16x16 px, solid) and its urgent version is the same badge in solid
+    red, so it looked heavy beside the tray's other icons, and the states it
+    did not cover (none, reboot) fell back to Breeze's line art. Here: the badge
+    scaled like the volume icons; dimmed when there is nothing to install; for
+    security updates a red dot cut into its lower right corner (the badge stays
+    in the text colour); reboot-required is elementary's restart arc around
+    the badge's arrow."""
+    badge = _path_data(out / "status/symbolic/software-update-available-symbolic.svg")
+    arrow = re.split(r"(?<=[zZ])\s*(?=[mM])", badge)[1]
+    arc = _path_data(out / "actions/symbolic/system-reboot-symbolic.svg")
+    reboot = (f'\n  <g {PANEL_SCALE}><path class="ColorScheme-Text" fill="currentColor" d="{arc}"/>'
+              f'<g transform="translate(8 8) scale(0.9) translate(-8 -8)">'
+              f'<path class="ColorScheme-Text" fill="currentColor" d="{arrow}"/></g></g>')
+    return (_write(out, "status/symbolic/update-none.svg", _panel(badge, DIM))
+            + _write(out, "status/symbolic/update-low.svg", _panel(badge))
+            + _write(out, "status/symbolic/update-medium.svg", _panel(badge))
+            + _write(out, "status/symbolic/update-high.svg", _with_dot(badge, 12.5, 12.5))
+            + _write(out, "status/symbolic/system-reboot-update.svg", reboot))
+
+
+def notifications(out: Path) -> int:
+    """Panel icons for the notifications applet. elementary's bell is 16 px
+    tall, taller than its tray neighbours, and its "new" version is a different,
+    tilted bell with a large red dot, so the icon jumped when a notification
+    arrived. Here the same upright bell is used for every state, scaled like
+    the others: plain when idle, with a small red dot cut into its upper right
+    when there are unread notifications (elementary's colour for new), and
+    elementary's crossed-out bell when Do Not Disturb is on."""
+    bell = _path_data(out / "status/symbolic/notification-symbolic.svg")
+    off = (out / "status/symbolic/notification-disabled-symbolic.svg").read_text(encoding="utf-8")
+    root = _ROOT_RE.search(off)
+    if root is None:
+        raise ValueError("notification-disabled-symbolic.svg: no <svg> element")
+    end = off.rindex("</svg>")
+    count = (_write(out, "status/symbolic/notification-inactive.svg", _panel(bell))
+             + _write(out, "status/symbolic/notification-active.svg", _with_dot(bell, 12.5, 3.5)))
+    target = out / "status/symbolic/notification-disabled.svg"
+    if not target.exists():
+        _ = target.write_text(f'{off[:root.end()]}<g {PANEL_SCALE}>{off[root.end():end]}</g>{off[end:]}',
+                              encoding="utf-8")
         count += 1
     return count
 

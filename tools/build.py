@@ -273,6 +273,9 @@ def build(src: Path, out: Path, breeze: Path) -> None:
     print(generated)
     print(f"generated {derived.tray_variants(out)} smaller tray versions of elementary icons")
     print(f"generated {derived.brightness(out)} tray brightness icons")
+    print(f"generated {derived.updates(out)} tray software-update icons")
+    print(f"generated {derived.notifications(out)} tray notification icons")
+    print(f"scaled {derived.devices(out)} device icons for the panel")
 
     rules = aliases.read_rules(Path(__file__).resolve().parent / "kde-aliases.txt")
     stats, report = aliases.apply(out, [c for c, _ in CONTEXTS], rules, breeze)

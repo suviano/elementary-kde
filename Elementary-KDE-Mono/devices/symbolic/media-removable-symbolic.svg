@@ -3,7 +3,7 @@
         xmlns:svg='http://www.w3.org/2000/svg'
         id='svg1'
         width='16'
-        height='16'>
+        height='16'><g transform="translate(8.0 8.0) scale(0.85) translate(-8.0 -8.0)">
   <defs><style type="text/css" id="current-color-scheme">.ColorScheme-Text{color:#555761;}.ColorScheme-NeutralText{color:#f9c440;}.ColorScheme-NegativeText{color:#c6262e;}.ColorScheme-PositiveText{color:#68b723;}.ColorScheme-Highlight{color:#3689e6;}</style></defs>
   <path
           id='path1'
@@ -13,4 +13,4 @@
           d='M 12 10 L 12 2 C 12 0, 10 0, 10 0 L 6 0 C 6 0, 4 0, 4 2 L 4 10 Z M 5 15 L 5 11 L 11 11 L 11 15 Z M 6 14 L 7 14 L 7 13 L 6 13 Z M 9 14 L 10 14 L 10 13 L 9 13 Z'
           class="ColorScheme-Text">
   </path>
-</svg>
+</g></svg>

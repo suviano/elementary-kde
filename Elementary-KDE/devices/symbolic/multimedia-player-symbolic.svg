@@ -3,7 +3,7 @@
         xmlns:svg='http://www.w3.org/2000/svg'
         id='svg1'
         width='16'
-        height='16'>
+        height='16'><g transform="translate(8.0 8.0) scale(0.85) translate(-8.0 -8.0)">
   <defs><style type="text/css" id="current-color-scheme">.ColorScheme-Text{color:#555761;}.ColorScheme-NeutralText{color:#f9c440;}.ColorScheme-NegativeText{color:#c6262e;}.ColorScheme-PositiveText{color:#68b723;}.ColorScheme-Highlight{color:#3689e6;}</style></defs>
   <path
           id='path1'
@@ -23,4 +23,4 @@
           r='1.5'
           class="ColorScheme-Text">
   </circle>
-</svg>
+</g></svg>
