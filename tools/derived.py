@@ -139,6 +139,7 @@ def bluetooth_tethering(out: Path) -> int:
 # neighbours (clipboard: 14x16 px, 49% ink; Wi-Fi: 15x11, 22%). Each is the
 # elementary icon unchanged, scaled down around its centre. Only the names the
 # tray asks for are written, so toolbars keep the full-size originals.
+MOON_SCALE = 1.15
 TRAY_VARIANTS: list[tuple[str, str, float] | tuple[str, str, float, float]] = [
     # (new name, elementary source, scale[, opacity for "off" states])
     ("status/symbolic/klipper-symbolic", "actions/symbolic/edit-paste-symbolic", 0.8),
@@ -154,6 +155,18 @@ TRAY_VARIANTS: list[tuple[str, str, float] | tuple[str, str, float, float]] = [
     # 48 px line drawing)
     ("status/symbolic/network-bluetooth", "devices/symbolic/bluetooth-symbolic", 0.8),
     ("status/symbolic/network-bluetooth-inactive", "devices/symbolic/bluetooth-symbolic", 0.8, DIM),
+    # privacy indicators: plasma-pa's microphone item (recording / muted; the
+    # muted name is shared with the mute OSD, like audio-volume-* above) and
+    # the camera indicator. Both glyphs are 16 px tall, edge to edge.
+    ("status/symbolic/mic-on", "devices/symbolic/audio-input-microphone-symbolic", 0.85),
+    # the OSD's level names, same size as muted (elementary has no levels);
+    # separate from mic-on, which Elementary-KDE relinks to the color mic
+    ("status/symbolic/microphone-sensitivity-high", "devices/symbolic/audio-input-microphone-symbolic", 0.85),
+    ("status/symbolic/microphone-sensitivity-muted", "status/symbolic/microphone-sensitivity-muted-symbolic", 0.85),
+    ("status/symbolic/camera-on", "devices/symbolic/camera-web-symbolic", 0.85),
+    # sleep allowed ("inhibited" is in DISABLED_VARIANTS below); the moon is
+    # drawn small (11x9 px, a weather icon with stars), so it is scaled up
+    ("status/symbolic/system-suspend-uninhibited", "status/symbolic/weather-clear-night-symbolic", MOON_SCALE),
 ]
 _ROOT_RE = re.compile(r"<svg\b[^>]*>", re.DOTALL)
 
@@ -180,7 +193,58 @@ def tray_variants(out: Path) -> int:
         text = (out / f"{source}.svg").resolve().read_text(encoding="utf-8")
         _ = target.write_text(_scaled(text, source, scale, opacity[0] if opacity else None), encoding="utf-8")
         count += 1
+    for name, source, scale in DISABLED_VARIANTS:
+        target = out / f"{name}.svg"
+        if target.exists():
+            continue
+        text = (out / f"{source}.svg").resolve().read_text(encoding="utf-8")
+        _ = target.write_text(_disabled(out, text, source, scale), encoding="utf-8")
+        count += 1
     return count
+
+
+# "Off" panel icons in elementary's own style for a disabled device
+# (touchpad-disabled-symbolic, microphone-sensitivity-muted-symbolic): the
+# glyph at half opacity, crossed by a full-opacity slash with a gap cut around
+# it. The slash is the one from touchpad-disabled-symbolic, unchanged.
+DISABLED_VARIANTS = [
+    # (new name, elementary source, scale like its "on" version)
+    ("status/symbolic/camera-off", "devices/symbolic/camera-web-symbolic", 0.85),
+    # Sleep: elementary has no suspend art (system-suspend-symbolic is Breeze's),
+    # so its clear-night moon stands for sleep; "inhibited" is sleep blocked.
+    ("status/symbolic/system-suspend-inhibited", "status/symbolic/weather-clear-night-symbolic", MOON_SCALE),
+]
+DISABLED_OPACITY = 0.5  # as in elementary's touchpad-disabled and muted microphone
+SLASH_SOURCE = "status/symbolic/touchpad-disabled-symbolic.svg"
+SLASH_GAP = 1.5  # mask stroke width: 0.75 px clear on each side of the slash
+
+
+def _slash(out: Path) -> str:
+    """The slash <rect> attributes from elementary's touchpad-disabled icon."""
+    rects = list(ET.parse(out / SLASH_SOURCE).getroot().iter("{http://www.w3.org/2000/svg}rect"))
+    if len(rects) != 1:
+        raise ValueError(f"{SLASH_SOURCE}: expected one slash <rect>, found {len(rects)}")
+    keys = ("x", "y", "width", "height", "rx", "ry", "transform")
+    return " ".join(f'{k}="{v}"' for k in keys if (v := rects[0].get(k)) is not None)
+
+
+def _disabled(out: Path, text: str, source: str, scale: float) -> str:
+    """The whole SVG drawing, scaled around its centre and dimmed, under the
+    slash at the panel size (0.85, like the volume icons)."""
+    root = _ROOT_RE.search(text)
+    if root is None:
+        raise ValueError(f"{source}: no <svg> element")
+    if not re.search(r"""\bwidth\s*=\s*['"]16['"]""", root.group(0)):
+        raise ValueError(f"{source}: expected a 16 px icon")
+    slash = _slash(out)
+    end = text.rindex("</svg>")
+    return (f'{text[:root.end()]}'
+            '<defs><mask id="slash-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16">'
+            '<rect width="16" height="16" fill="#fff"/>'
+            f'<g {PANEL_SCALE}><rect {slash} fill="#000" stroke="#000" stroke-width="{SLASH_GAP}"/></g></mask></defs>'
+            f'<g mask="url(#slash-cut)" opacity="{DISABLED_OPACITY}">'
+            f'<g transform="translate(8 8) scale({scale}) translate(-8 -8)">{text[root.end():end]}</g></g>'
+            f'<g {PANEL_SCALE}><rect class="ColorScheme-Text" fill="currentColor" {slash}/></g>{text[end:]}')
 
 
 # Devices the "Disks & Devices" applet can show in the panel: it asks for the
@@ -209,6 +273,34 @@ def devices(out: Path) -> int:
         _ = real.write_text(_scaled(real.read_text(encoding="utf-8"), real.name, 0.85), encoding="utf-8")
         done.add(real)
     return len(done)
+
+
+def disk_quota(out: Path) -> int:
+    """Panel icons for the Disk Quota applet, from the panel drive that
+    devices() has already scaled: high and critical carry the Wi-Fi "limited"
+    badge (emblem-important-symbolic) in the lower right, yellow and red, cut
+    into the drive with a gap because the drive fills its box. Normal and low
+    use the plain drive (kde-aliases.txt); elementary has no fill levels."""
+    drive = (out / "devices/symbolic/drive-harddisk-symbolic.svg").resolve().read_text(encoding="utf-8")
+    badge = _path_data(out / "emblems/symbolic/emblem-important-symbolic.svg")
+    root = _ROOT_RE.search(drive)
+    if root is None:
+        raise ValueError("drive-harddisk-symbolic.svg: no <svg> element")
+    end = drive.rindex("</svg>")
+
+    def badged(cls: str) -> str:  # badge circle: centre 12.5, radius ~3.1 (16 px * BADGE scale)
+        return (f'{drive[:root.end()]}'
+                '<defs><mask id="badge-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16">'
+                '<rect width="16" height="16" fill="#fff"/><circle cx="12.5" cy="12.5" r="4" fill="#000"/>'
+                f'</mask></defs><g mask="url(#badge-cut)">{drive[root.end():end]}</g>'
+                f'\n  <g {BADGE}><path class="{cls}" fill="currentColor" d="{badge}"/></g>{drive[end:]}')
+    count = 0
+    for name, cls in (("disk-quota-high", "ColorScheme-NeutralText"), ("disk-quota-critical", "ColorScheme-NegativeText")):
+        target = out / "status/symbolic" / f"{name}.svg"
+        if not target.exists():
+            _ = target.write_text(badged(cls), encoding="utf-8")
+            count += 1
+    return count
 
 
 PANEL_SCALE = 'transform="translate(8 8) scale(0.85) translate(-8 -8)"'  # like the volume icons

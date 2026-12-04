@@ -11,6 +11,7 @@ How to work: see "Method" at the end and `dev/README.md`.
 |---|---|---|---|
 | 2026-12-03 | 8408fff (start) | 624 | 5357 |
 | 2026-12-04 | 23c4726 | 458 | 5031 |
+| 2026-12-04 | c4da8d3 + tray round (uncommitted) | 450 | 5019 |
 
 Baseline snapshot of 23c4726: `reports/coverage-23c4726.json` (git-ignored;
 regenerate with `dev/measure.py --json` on a checkout of that commit if lost).
@@ -25,14 +26,20 @@ Emotes 2, MimeTypes 1.
       (status/16). Options: `non-starred-symbolic` (follows the color scheme),
       or derive a lighter outline star. Keep `rating` and `rating-half` in the
       same style.
-- [ ] **Microphone in the tray is too big and only monochrome.** `mic-on*` and
-      `mic-ready*` go to the full-size `audio-input-microphone-symbolic`. Add a
-      scaled panel version in `derived.py` `TRAY_VARIANTS` (like the volume
-      icons), and a color version for Elementary-KDE in `kde-tray-color.txt`.
-- [ ] **Camera indicator still shows Breeze when the camera is off.**
-      `camera-off-symbolic` has no rule. Derive it from `camera-web-symbolic`
-      (dimmed, or with a slash like `touchpad-disabled-symbolic`); add a color
-      tray version if the other camera states get one.
+- [x] **Microphone in the tray is too big and only monochrome.** The tray
+      item (plasma-pa) shows `microphone-sensitivity-low/medium/high` by input
+      level and `-muted` when muted (checked over D-Bus while recording; the
+      mic OSD uses the same names). `mic-on`/`mic-ready` are other plasma-pa
+      names, not the tray item. All of them now go to 0.85 panel versions
+      (`TRAY_VARIANTS`). Elementary-KDE: levels and mic-on/ready are
+      elementary's color microphone, in the tray and the mic OSD (user's
+      choice, 2026-12-04); muted stays the monochrome slashed mic (section 4).
+- [x] **Camera indicator still shows Breeze when the camera is off.**
+      `camera-off` is derived in elementary's own "off" style
+      (`DISABLED_VARIANTS`: glyph at 0.5 opacity, touchpad-disabled's slash,
+      gap cut around it); on/ready are the 0.85 webcam. Monochrome in both
+      themes (section 4). The applet is passive when idle, so camera-off only
+      shows in the tray's hidden-icons popup.
 - [ ] **Gear and pin in KRunner and Kickoff are monochrome in Elementary-KDE.**
       `configure`/`settings-configure` → `preferences-system-symbolic` and
       `window-pin` → `view-pin-symbolic` are symbolic in both themes because
@@ -54,6 +61,12 @@ Emotes 2, MimeTypes 1.
       Rules (`kcmshell6 kcm_kwinrules`), widget Configure dialog (OK/Apply/Cancel),
       Dolphin rename (F2) and "file exists" dialog.
 - [ ] Security & Privacy page: only shown when a module for it is installed.
+- [x] Tray round, reviewed 2026-12-04: mic tray icon (color) and mute, mic
+      OSD, sleep blocked/allowed OK. Camera off shows the monochrome slashed
+      webcam (as designed); disk quota shows the monochrome plain drive (as
+      designed; the badged states need usage above the applet's thresholds).
+- [ ] Camera indicator while a camera is in use (`camera-on`, 0.85 webcam): not
+      seen yet.
 
 Confirmed OK: weather widget; Colors/Icons/Plasma Style; Notifications, Screen
 Locking, Printers, Disks, Default Applications, File Search; Dolphin folder
@@ -93,9 +106,19 @@ meaning. System Settings leftovers: `preferences-desktop-plasma`,
       folder (like the Wi-Fi lock badges). Judge with `dev/sheet.py`.
 - [ ] `document-multiple`, `server-database`: look for elementary equivalents.
 
-**Status (47)**
-- [ ] `system-suspend-inhibited/uninhibited` (battery applet): forwarded today.
-- [ ] `disk-quota*` (5 names, diskquota applet): could derive from `drive-harddisk-symbolic` + level.
+**Status (39; 47 at 23c4726)**
+- [x] `system-suspend-inhibited/uninhibited` (battery applet's panel icon when
+      there is no battery, and the "sleep is blocked" line): elementary's moon
+      (`weather-clear-night-symbolic`, scaled 1.15: it is drawn 11x9 px) for
+      allowed, the same moon dimmed and slashed for blocked. elementary has no
+      suspend art (`system-suspend-symbolic` is a Breeze link).
+- [x] `disk-quota*` (diskquota applet): panel drive for normal/low (Breeze's
+      orange state; elementary has no fill levels), the Wi-Fi "limited" badge cut into
+      the lower right for high (yellow) and critical (red); plain `disk-quota`
+      (applet icon) → color `drive-harddisk`.
+- [ ] Optional: mic-on/camera-on red "recording" dot (Breeze separates recording
+      from ready); `derived._with_dot` could mark the `*-on` names. Not done:
+      waiting for a decision.
 - [ ] `dialog-positive` → `process-completed` (missed in 23c4726).
 - [ ] `osd-*` (display switching OSD): no elementary art.
 - [ ] `weather-none-available`, `weather-hail`, `weather-freezing-rain`.
@@ -129,6 +152,13 @@ shared MIME database (WPS Office, app-specific types); low priority.
 - `chronometer-*` variants: pause/start/reset would lose meaning (plain
   `chronometer` is mapped).
 - `preferences-desktop-touchpad`: elementary's `input-touchpad` is a flat grey square.
+- Camera indicator in color: elementary's color `camera-web` is a lens that
+  does not read as a webcam at 22 px; the camera stays monochrome in both themes.
+- Muted microphone in color: a dimmed color mic would lose elementary's slash;
+  it stays the monochrome slashed mic in Elementary-KDE (tray and mute OSD),
+  while the level names are color (user's choice).
+- `kdeconnect-tray(-symbolic)`: KDE Connect branding (falls under KDE app
+  icons). `smartphone-symbolic` would fit the meaning; ask before changing.
 - Existing `@breeze` rules: `battery-profile-*`, `redshift-status-*`,
   `input-keyboard-virtual*`, `network-vpn*`, `audio-radio*`, `update-busy*`.
 - Emotes, KDE app icons without an elementary equivalent.

@@ -15,7 +15,10 @@
 #   dot       a red "new" dot cut into the upper right corner
 #
 # Families elementary has no color art for (volume, mobile data,
-# flight mode, Disks & Devices) keep the monochrome tray icons.
+# flight mode, Disks & Devices) keep the monochrome tray icons. So do the
+# camera indicator (elementary's color webcam is a lens that does not read as
+# a webcam at 22 px), the muted microphone (kept with its slash; the name is
+# shared with the mute OSD) and sleep blocked/allowed.
 
 # ---- battery: elementary's 32 px color batteries ---------------------------
 battery-000-charging*                   battery-empty-charging
@@ -113,3 +116,12 @@ klipper*                                edit-paste
 media-playback-playing*                 media-playback-start
 media-playback-paused*                  media-playback-pause
 media-playback-stopped*                 media-playback-stop
+
+# ---- microphone (plasma-pa) -------------------------------------------------
+# The tray item shows the input level (microphone-sensitivity-low/medium/high);
+# the mic OSD uses the same names, so it is color too. Muted stays monochrome.
+microphone-sensitivity-high*            audio-input-microphone
+microphone-sensitivity-medium*          audio-input-microphone
+microphone-sensitivity-low*             audio-input-microphone
+mic-on*                                 audio-input-microphone
+mic-ready*                              audio-input-microphone

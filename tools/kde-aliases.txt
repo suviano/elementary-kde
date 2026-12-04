@@ -25,8 +25,8 @@ audio-volume-high*                      audio-volume-high
 audio-volume-medium*                    audio-volume-medium
 audio-volume-low*                       audio-volume-low
 audio-volume-muted*                     audio-volume-muted
-microphone-sensitivity-muted*           microphone-sensitivity-muted-symbolic
-microphone-sensitivity-*                audio-input-microphone-symbolic
+microphone-sensitivity-muted*           microphone-sensitivity-muted
+microphone-sensitivity-*                microphone-sensitivity-high
 audio-on*                               audio-speakers-symbolic
 audio-off*                              audio-volume-muted-symbolic
 audio-ready*                            audio-speakers-symbolic
@@ -273,11 +273,23 @@ task-complete                           process-completed
 input-touchpad-off*                     touchpad-disabled-symbolic
 input-touchpad-on*                      input-touchpad-symbolic
 hands-free*                             audio-headset-symbolic
-mic-on*                                 audio-input-microphone-symbolic
-mic-ready*                              audio-input-microphone-symbolic
-mic-off*                                microphone-sensitivity-muted-symbolic
-camera-on*                              camera-web-symbolic
-camera-ready*                           camera-web-symbolic
+# privacy indicators: panel-sized versions (tools/derived.py); recording and
+# "ready" share one glyph
+mic-on*                                 mic-on
+mic-ready*                              mic-on
+mic-off*                                microphone-sensitivity-muted
+camera-on*                              camera-on
+camera-ready*                           camera-on
+camera-off*                             camera-off
+# Disk Quota applet: plain panel drive, warning badge from 'high' (derived.py)
+disk-quota-critical*                    disk-quota-critical
+disk-quota-high*                        disk-quota-high
+disk-quota-low*                         drive-harddisk-symbolic
+disk-quota-symbolic                     drive-harddisk-symbolic
+disk-quota                              drive-harddisk
+# battery applet without a battery: sleep allowed / blocked (elementary's moon)
+system-suspend-uninhibited*             system-suspend-uninhibited
+system-suspend-inhibited*               system-suspend-inhibited
 keyboard-layout*                        input-keyboard-symbolic
 appointment-reminder*                   alarm-symbolic
 appointment-missed-symbolic             task-past-due-symbolic
