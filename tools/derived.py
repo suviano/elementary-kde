@@ -1,6 +1,6 @@
 """Icons Plasma needs that elementary does not draw: Wi-Fi levels, flight mode
 and Bluetooth tethering derived from elementary art, mobile-data bars drawn in
-its style.
+its style, and folder colors recolored from elementary's folder.
 
 Wi-Fi signal levels: elementary ships one monochrome Wi-Fi icon
 (network-wireless-symbolic: outer arc, middle arc, dot) and only full-color
@@ -307,3 +307,46 @@ def sun_shapes(out: Path) -> tuple[str, str]:
     disc = subpaths[max(radii, key=lambda i: radii[i])]  # the smaller circle (the hole) is left out
     rays = " ".join(s for i, s in enumerate(subpaths) if i not in radii)
     return disc, rays
+
+
+# Folder colors (Dolphin's "Assign folder color" menu, folder-<color> names):
+# elementary's folder is tan, drawn with four tan tones (front gradient light
+# and mid, back panel, outline). Each color swaps those for four tones of the
+# same elementary palette color (Granite's 100/300/500/700 steps), keeping
+# the paper, highlights and shadows; one icon per size elementary draws.
+FOLDER_TONES = ("#efdfc4", "#e7c591", "#b6802e", "#987124")
+FOLDER_COLORS = {
+    "blue": ("#8cd5ff", "#64baff", "#3689e6", "#0d52bf"),     # blueberry
+    "green": ("#d1ff82", "#9bdb4d", "#68b723", "#3a9104"),    # lime
+    "red": ("#ff8c82", "#ed5353", "#c6262e", "#a10705"),      # strawberry
+    "orange": ("#ffc27d", "#ffa154", "#f37329", "#cc3b02"),   # orange
+    "yellow": ("#fff394", "#ffe16b", "#f9c440", "#d48e15"),   # banana
+    "violet": ("#e4c6fa", "#cd9ef7", "#a56de2", "#7239b3"),   # grape
+    "magenta": ("#fe9ab8", "#f4679d", "#de3e80", "#bc245d"),  # bubblegum
+    "cyan": ("#89ffdd", "#43d6b5", "#28bca3", "#0e9a83"),     # mint
+    "brown": ("#a3907c", "#8a715e", "#715344", "#57392d"),    # cocoa
+    "grey": ("#d4d4d4", "#abacae", "#7e8087", "#555761"),     # silver
+    "black": ("#666666", "#4d4d4d", "#333333", "#1a1a1a"),    # black
+}
+
+
+def folder_colors(out: Path) -> int:
+    count = 0
+    for size_dir in sorted(d for d in (out / "places").iterdir() if d.name.isdigit()):
+        source = size_dir / "folder.svg"
+        if not source.exists():
+            continue
+        text = source.resolve().read_text(encoding="utf-8")
+        found = [t for t in FOLDER_TONES if re.search(t, text, re.IGNORECASE)]
+        if len(found) < 3:
+            raise ValueError(f"{source}: expected elementary's tan folder tones, found {found}")
+        for color, tones in FOLDER_COLORS.items():
+            target = size_dir / f"folder-{color}.svg"
+            if target.exists():
+                continue
+            recolored = text
+            for old, new in zip(FOLDER_TONES, tones, strict=True):
+                recolored = re.sub(old, new, recolored, flags=re.IGNORECASE)
+            _ = target.write_text(recolored, encoding="utf-8")
+            count += 1
+    return count

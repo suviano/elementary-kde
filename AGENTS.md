@@ -38,7 +38,7 @@ The build replaces elementary's meson build, reading upstream's `meson.build` fi
 2. Composite mimetype glyphs onto their base documents (`mime_types` in `mimes/meson.build`; port of upstream's `composite-svg.py`). Namespace prefixes are kept deliberately because QtSvg matches attributes by qualified name.
 3. Create symlinks from the `links` / `mime_links` lists.
 4. `recolor.py`: convert GTK's `fill='url(#gpa:foreground) #555761'` convention to KDE's `<style id="current-color-scheme">` + `.ColorScheme-*` classes with `currentColor`. `LITERAL_TO_CLASS` handles hard-coded colors in specific icons.
-5. `derived.py`: generate icons elementary lacks from its own art (Wi-Fi levels with lock/limited badges, mobile data, flight mode, Bluetooth tethering, brightness, smaller tray variants).
+5. `derived.py`: generate icons elementary lacks from its own art (Wi-Fi levels with lock/limited badges, mobile data, flight mode, Bluetooth tethering, brightness, smaller tray variants, folder-<color> recolored from elementary's tan folder with the elementary palette).
 6. `aliases.py` + `kde-aliases.txt`: map Plasma/Breeze icon names onto elementary icons (details below). Writes `reports/fallbacks.txt`.
 7. Write a KDE `index.theme` (non-overlapping MinSize/MaxSize per size dir so KDE's 22px request doesn't get 16px art; `Inherits=breeze,hicolor`) and `@2x`/`@3x` symlinks.
 8. Copy to the Mono variant and relink action icons to `-symbolic` twins (`monochrome_actions`).
@@ -51,7 +51,7 @@ The build replaces elementary's meson build, reading upstream's `meson.build` fi
 The bulk of KDE-specific behavior lives here. All alias links go into each context's `symbolic/` folder, which matches every size but is listed after the fixed-size folders, so elementary's color icons still win at 32px and up while aliases serve panel/tray sizes.
 
 - **Rules** in `kde-aliases.txt`: `<glob over Breeze names> <elementary icon | @breeze | @keep>`, first match wins. A name is aliased only if elementary has no small icon of its own with that name.
-- **Automatic**: `foo-symbolic` exists but no small `foo`, and Breeze has a small `foo`, so `foo` is linked. Mimetypes that elementary lacks fall back freedesktop-style (generic icon, then parent type, then `<media>-x-generic`) using the shared MIME database.
+- **Automatic**: `foo-symbolic` exists but no small `foo`, and Breeze has a small `foo`, so `foo` is linked. Mimetypes that elementary lacks fall back freedesktop-style (generic icon, then parent type, then `<media>-x-generic`) using the shared MIME database; a type's older alias names (`text-x-vcard` for `text/vcard`) get the same icon as the type.
 - **Fallback policy**: KDE shortens a missing name at each `-` and takes the first hit in this theme before trying Breeze. `aliases.py` predicts that (`kde_fallback`) and forwards to Breeze when meaning would be lost (`fallback_is_wrong`, `MEANING_WORDS`, `GENERIC_ROOTS`). Review `reports/fallbacks.txt` after a build and override with rules.
 
 ## Licensing

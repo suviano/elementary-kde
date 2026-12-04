@@ -47,6 +47,7 @@ battery-0[4-8]0*                        battery-good-symbolic
 battery-090*                            battery-full-symbolic
 battery-100*                            battery-full-symbolic
 battery-full-charging                   battery-full-charging-symbolic
+battery-ups*                            uninterruptible-power-supply-symbolic
 battery-profile-*                       @breeze
 battery-*                               @breeze
 
@@ -201,3 +202,184 @@ konversation                            internet-chat
 help-browser                            system-help
 org.kde.khelpcenter                     system-help
 khelpcenter                             system-help
+
+# ---- dialogs, buttons and toolbars (Plasma shell, Kirigami, KF6 widgets) ---
+# A plain name aliased to a color action icon comes with its -symbolic name
+# pointed at the action's -symbolic twin (listed first): Elementary-KDE-Mono
+# and the dark-glyph swap turn the color one monochrome through that twin.
+# Names with no color equivalent in actions/ go to a symbolic icon in both.
+# Left as Breeze: arrow-* (elementary has no chevrons, only bold go-* arrows),
+# application-menu/view-more/overflow-menu (no symbolic menu icon), view-list-*,
+# view-filter, view-hidden/visible and window-minimize/maximize/restore.
+dialog-cancel*                          action-unavailable-symbolic
+edit-none*                              action-unavailable-symbolic
+dialog-close-symbolic                   window-close-symbolic
+dialog-close                            window-close
+tab-close-symbolic                      window-close-symbolic
+tab-close                               window-close
+document-close-symbolic                 window-close-symbolic
+document-close                          window-close
+dialog-ok*                              emblem-ok-symbolic
+checkmark*                              emblem-ok-symbolic
+configure                               preferences-system-symbolic
+configure-symbolic                      preferences-system-symbolic
+settings-configure*                     preferences-system-symbolic
+color-management*                       preferences-color-symbolic
+edit-rename-symbolic                    edit-symbolic
+edit-rename                             edit
+edit-reset-symbolic                     document-revert-symbolic
+edit-reset                              document-revert
+search-symbolic                         edit-find-symbolic
+search                                  edit-find
+delete-symbolic                         edit-delete-symbolic
+delete                                  edit-delete
+download-symbolic                       browser-download-symbolic
+download                                browser-download
+trash-empty*                            user-trash-symbolic
+view-sort                               view-sort-ascending-symbolic
+view-sort-symbolic                      view-sort-ascending-symbolic
+document-share*                         emblem-shared-symbolic
+window-pin*                             view-pin-symbolic
+help-contextual*                        help-info-symbolic
+help-donate*                            emblem-favorite-symbolic
+donate*                                 emblem-favorite-symbolic
+tools-report-bug*                       bug-symbolic
+get-hot-new-stuff*                      system-software-install-symbolic
+install                                 system-software-install-symbolic
+install-symbolic                        system-software-install-symbolic
+system-upgrade*                         system-software-update-symbolic
+system-switch-user*                     system-users-symbolic
+user-identity*                          avatar-default-symbolic
+clock                                   preferences-system-time-symbolic
+clock-symbolic                          preferences-system-time-symbolic
+chronometer                             tools-timer-symbolic
+chronometer-symbolic                    tools-timer-symbolic
+chronometer-*                           @breeze
+lock                                    changes-prevent-symbolic
+lock-symbolic                           changes-prevent-symbolic
+unlock                                  changes-allow-symbolic
+unlock-symbolic                         changes-allow-symbolic
+open-link*                              adw-external-link-symbolic
+link                                    insert-link-symbolic
+link-symbolic                           insert-link-symbolic
+
+# ---- status messages and indicators ----------------------------------------
+# Kirigami's data-* message icons are color in Breeze too
+data-error                              dialog-error
+data-warning                            dialog-warning
+data-information                        dialog-information
+data-success                            process-completed
+task-complete                           process-completed
+input-touchpad-off*                     touchpad-disabled-symbolic
+input-touchpad-on*                      input-touchpad-symbolic
+hands-free*                             audio-headset-symbolic
+mic-on*                                 audio-input-microphone-symbolic
+mic-ready*                              audio-input-microphone-symbolic
+mic-off*                                microphone-sensitivity-muted-symbolic
+camera-on*                              camera-web-symbolic
+camera-ready*                           camera-web-symbolic
+keyboard-layout*                        input-keyboard-symbolic
+appointment-reminder*                   alarm-symbolic
+appointment-missed-symbolic             task-past-due-symbolic
+user-invisible                          user-offline
+# Weather: plain names reach elementary's -symbolic art automatically (aliases.py)
+# (wind is not drawn; night and storm are kept, KDE's fallback would drop them)
+weather-clouds-night*                   weather-overcast-night-symbolic
+weather-clouds-*night*                  weather-overcast-night-symbolic
+weather-clouds*                         weather-overcast-symbolic
+weather-clear-wind-night*               weather-clear-night-symbolic
+weather-few-clouds-wind-night*          weather-few-clouds-night-symbolic
+weather-overcast-wind-night*            weather-overcast-night-symbolic
+weather-showers-scattered-storm-night*  weather-storm-night-symbolic
+weather-showers-scattered-storm*        weather-storm-symbolic
+weather-snow-*night*                    weather-snow-night-symbolic
+
+# ---- devices and emblems ---------------------------------------------------
+video-television-symbolic               video-display-tv-symbolic
+video-television                        video-display-tv
+monitor-symbolic                        video-display-symbolic
+monitor                                 video-display
+smartphone-symbolic                     phone-symbolic
+smartphone                              phone
+printer-laser                           printer
+emblem-information                      dialog-information
+emblem-success                          emblem-default
+emblem-locked                           emblem-readonly
+emblem-encrypted-locked                 emblem-readonly
+emblem-unavailable                      emblem-unreadable
+rating                                  starred
+rating-unrated                          non-starred
+rating-half                             semi-starred
+
+# ---- places ----------------------------------------------------------------
+# folder-<color> are recolored elementary folders (tools/derived.py); their
+# -symbolic names have no color, like elementary's folder-symbolic.
+folder-black-symbolic                   folder-symbolic
+folder-blue-symbolic                    folder-symbolic
+folder-brown-symbolic                   folder-symbolic
+folder-cyan-symbolic                    folder-symbolic
+folder-green-symbolic                   folder-symbolic
+folder-grey-symbolic                    folder-symbolic
+folder-magenta-symbolic                 folder-symbolic
+folder-orange-symbolic                  folder-symbolic
+folder-red-symbolic                     folder-symbolic
+folder-violet-symbolic                  folder-symbolic
+folder-yellow-symbolic                  folder-symbolic
+folder-downloads-symbolic               folder-download-symbolic
+folder-downloads                        folder-download
+folder-image-symbolic                   folder-pictures-symbolic
+folder-image                            folder-pictures
+folder-images-symbolic                  folder-pictures-symbolic
+folder-images                           folder-pictures
+folder-picture-symbolic                 folder-pictures-symbolic
+folder-picture                          folder-pictures
+folder-video-symbolic                   folder-videos-symbolic
+folder-video                            folder-videos
+folder-public-symbolic                  folder-publicshare-symbolic
+folder-public                           folder-publicshare
+folder-cloud-symbolic                   folder-remote-symbolic
+folder-cloud                            folder-remote
+folder-gdrive-symbolic                  folder-remote-symbolic
+folder-gdrive                           folder-remote
+folder-network-symbolic                 folder-remote-symbolic
+folder-network                          folder-remote
+folder-desktop-symbolic                 user-desktop-symbolic
+folder-desktop                          user-desktop
+desktop-symbolic                        user-desktop-symbolic
+mail-folder-outbox                      mail-outbox
+
+# ---- Kickoff categories ----------------------------------------------------
+applications-education-symbolic         applications-science-symbolic
+applications-education                  applications-science
+applications-education-*-symbolic       applications-science-symbolic
+applications-network-symbolic           applications-internet-symbolic
+
+# ---- System Settings (KCMs and categories) ---------------------------------
+# elementary's own settings art where the meaning matches; the rest (window
+# management, effects, cursors, splash, login, thunderbolt...) stays Breeze.
+preferences-desktop-color               preferences-desktop-theme
+preferences-desktop-icons               preferences-desktop-theme
+preferences-desktop-plasma-theme        preferences-desktop-theme
+preferences-desktop-notification-bell   preferences-system-notifications
+preferences-desktop-notification        preferences-system-notifications
+preferences-desktop-default-applications preferences-desktop-applications
+preferences-desktop-filetype-association preferences-desktop-applications
+preferences-desktop-search              system-search
+preferences-desktop-baloo               system-search
+preferences-desktop-multimedia          preferences-desktop-sound
+preferences-desktop-virtual             preferences-desktop-workspaces
+preferences-desktop-tablet              input-tablet
+preferences-desktop-gaming              input-gaming
+preferences-desktop-user-password       system-lock-screen
+preferences-desktop-user                system-users
+preferences-system-users                system-users
+preferences-security-symbolic           security-high-symbolic
+preferences-security                    security-high
+preferences-online-accounts             preferences-desktop-online-accounts
+preferences-devices-printer             printer
+preferences-system-disks                drive-harddisk
+preferences-smart-status                drive-harddisk
+preferences-system-network-share-windows preferences-system-sharing
+preferences-system-performance          utilities-system-monitor
+kfind                                   system-search
+org.kde.kfind                           system-search

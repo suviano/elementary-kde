@@ -50,7 +50,8 @@ MEANING_WORDS = {
     "share", "duplicate", "replace", "swap", "delete", "remove", "add",
 }
 MIME_DIR = Path("/usr/share/mime")
-AUTO_CONTEXTS = {"actions", "status", "devices", "places", "emblems", "categories", "preferences"}
+AUTO_CONTEXTS = {"actions", "status", "devices", "places", "emblems", "categories", "preferences",
+                 "applets"}  # applets: the weather icons
 
 
 def read_rules(path: Path) -> list[Rule]:
@@ -129,7 +130,8 @@ def _link(path: Path, target: str | Path) -> bool:
 def file_type_icons(mime_dir: Path, present: Container[str]) -> dict[str, str]:
     """icon name -> elementary icon for each MIME type whose own icon is not in
     `present`: an icon under one of the type's alias names (text-directory for
-    text/vcard), then the generic icon, parent types, then <media>-x-generic."""
+    text/vcard), then the generic icon, parent types, then <media>-x-generic.
+    The alias names themselves (text-x-vcard) get the type's icon as well."""
     def table(name: str) -> list[str]:
         f = mime_dir / name
         return f.read_text(encoding="utf-8").splitlines() if f.exists() else []
@@ -149,7 +151,12 @@ def file_type_icons(mime_dir: Path, present: Container[str]) -> dict[str, str]:
     result: dict[str, str] = {}
     for mime in " ".join(table("types")).split():
         name = icon(mime)
+        # the type's older names (text/x-vcard for text/vcard, audio/x-wav...)
+        # are icon names too, used by Breeze and older software: same icon
+        olds = [o for o in (icon(a) for a in sorted(aliases.get(mime, []))) if o not in present]
         if name in present:
+            for old in olds:
+                _ = result.setdefault(old, name)
             continue
         ancestry: list[str] = []
         queue = [mime]  # the type, then its parents breadth first
@@ -165,6 +172,8 @@ def file_type_icons(mime_dir: Path, present: Container[str]) -> dict[str, str]:
         target = next((c for c in candidates if c is not None and c in present), None)
         if target:
             result[name] = target
+            for old in olds:
+                _ = result.setdefault(old, target)
             if name.lower() not in present:  # Breeze also ships all-lowercase
                 _ = result.setdefault(name.lower(), target)  # copies (…macroenabled.12)
     return result
