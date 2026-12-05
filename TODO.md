@@ -11,7 +11,9 @@ How to work: see "Method" at the end and `dev/README.md`.
 |---|---|---|---|
 | 2026-12-03 | 8408fff (start) | 624 | 5357 |
 | 2026-12-04 | 23c4726 | 458 | 5031 |
-| 2026-12-04 | c4da8d3 + tray round (uncommitted) | 450 | 5019 |
+| 2026-12-04 | 0da6b83 (tray round) | 450 | 5019 |
+| 2026-12-04 | 0da6b83 + section 1 (uncommitted) | 450 | 5018 |
+| 2026-12-04 | 0da6b83 + section 1 + backlog (uncommitted) | 428 | 4988 |
 
 Baseline snapshot of 23c4726: `reports/coverage-23c4726.json` (git-ignored;
 regenerate with `dev/measure.py --json` on a checkout of that commit if lost).
@@ -21,11 +23,11 @@ Emotes 2, MimeTypes 1.
 
 ## 1. Open fixes from the visual review of 23c4726 (do these first)
 
-- [ ] **Unselected rating stars blend into dark backgrounds** (Dolphin ratings).
-      `rating-unrated` → `non-starred` is elementary's dark grey color star
-      (status/16). Options: `non-starred-symbolic` (follows the color scheme),
-      or derive a lighter outline star. Keep `rating` and `rating-half` in the
-      same style.
+- [x] **Unselected rating stars blend into dark backgrounds** (Dolphin ratings).
+      `rating-unrated(-symbolic)` → `non-starred-symbolic` (outline in the text
+      color); `rating` stays elementary's gold `starred`; `rating-half` is
+      derived (`derived.half_star`): gold left half, outline right half, the
+      way KDE's rating painter splits half stars from those two icons.
 - [x] **Microphone in the tray is too big and only monochrome.** The tray
       item (plasma-pa) shows `microphone-sensitivity-low/medium/high` by input
       level and `-muted` when muted (checked over D-Bus while recording; the
@@ -40,14 +42,11 @@ Emotes 2, MimeTypes 1.
       gap cut around it); on/ready are the 0.85 webcam. Monochrome in both
       themes (section 4). The applet is passive when idle, so camera-off only
       shows in the tray's hidden-icons popup.
-- [ ] **Gear and pin in KRunner and Kickoff are monochrome in Elementary-KDE.**
-      `configure`/`settings-configure` → `preferences-system-symbolic` and
-      `window-pin` → `view-pin-symbolic` are symbolic in both themes because
-      elementary has no color gear or pin in `actions/`. Decide: keep (Breeze is
-      monochrome there too) or give the color theme a color gear.
-- [ ] **Users page icon is grey.** `preferences-system-users` → `system-users` is
-      elementary's app icon, drawn as grey silhouettes. Option: `avatar-default`
-      (teal), if it fits next to the other System Settings icons.
+- [x] **Gear and pin in KRunner and Kickoff are monochrome in Elementary-KDE.**
+      Kept monochrome (user's decision, 2026-12-04; see section 4).
+- [x] **Users page icon is grey.** `preferences-system-users` → `avatar-default`
+      (elementary's round teal user), beside the other colored System Settings
+      icons.
 
 ## 2. Still to verify visually (after `mise run install`)
 
@@ -67,6 +66,13 @@ Emotes 2, MimeTypes 1.
       designed; the badged states need usage above the applet's thresholds).
 - [ ] Camera indicator while a camera is in use (`camera-on`, 0.85 webcam): not
       seen yet.
+- [x] Section 1 + backlog round, reviewed 2026-12-04: add/remove buttons
+      (Time Zones, Bluetooth, wallpaper), Dolphin split view / shortcuts /
+      multi-file Properties, KAddressBook / KOrganizer / System Monitor widget,
+      rating stars, Users icon: OK.
+- [ ] Emblems: paused printer job or audio stream (`emblem-pause`), unlocked
+      Plasma Vault (`emblem-encrypted-unlocked`), `emblem-added/remove`: not
+      seen yet.
 
 Confirmed OK: weather widget; Colors/Icons/Plasma Style; Notifications, Screen
 Locking, Printers, Disks, Default Applications, File Search; Dolphin folder
@@ -77,36 +83,44 @@ colors and Places; Kickoff Education; Users avatar picker unchanged.
 Counts are how many installed components reference the name (`dev/usage.py`).
 Regenerate the full list with `dev/measure.py --usage reports/usage.tsv`.
 
-**Actions (285)**
-- [ ] `list-add-symbolic` (11), `list-remove-symbolic`: elementary has only color
-      `list-add`/`list-remove`. Could derive a symbolic plus/minus from them.
-- [ ] `edit-delete-remove(-symbolic)` (8+5): "remove from list". Candidate:
-      derived symbolic minus, or `window-close-symbolic`; check meaning per use.
-- [ ] `network-connect` / `network-disconnect` (5/7): no plug art. Maybe
-      `network-transmit-receive`-style derive, or leave.
-- [ ] `view-preview` (11), `view-list-icons/details/tree`, `view-filter`,
-      `view-more-symbolic`, `application-menu`: no elementary art. Possible
-      derives from elementary shapes; otherwise keep on Breeze (see decisions).
-- [ ] `configure-shortcuts`, `configure-toolbars`, `bookmark-remove`,
-      `transform-move/scale`, `sidebar-expand-left`, `internet-services`,
-      `map-globe`, `draw-highlight`: low use, review one by one.
+**Actions (275; 285 at 23c4726)**
+- [x] `list-add-symbolic` → `tab-new-symbolic` (elementary's bold plus);
+      `list-remove-symbolic` derived (`derived.list_remove`: the plus's
+      horizontal bar). Mono's `list-add`/`list-remove` now swap to them.
+- [x] `edit-delete-remove(-symbolic)`: every use is "remove this item"
+      (timezone, wallpaper image, Bluetooth device, panel) → elementary's minus
+      (`list-remove`, symbolic: the derived minus). Breeze draws a red cross.
+- [x] `configure-shortcuts*` → `input-keyboard-symbolic`;
+      `view-split-left-right*` → `view-dual-symbolic`; `internet-services*`,
+      `map-globe*`, `internet-web-browser-symbolic` → elementary's line globe
+      (`preferences-system-network-symbolic`).
+- [x] Reviewed, left on Breeze (section 4): `network-connect/disconnect`,
+      `view-preview`, `view-list-icons/details/tree`, `view-filter`,
+      `sidebar-*`, `draw-highlight`, `transform-move/scale`, `bookmark-remove`.
+- [ ] `configure-toolbars`: not reviewed yet.
 
-**Applications (88)**: mostly KDE app icons (okular, kmail, kdeconnect,
-kaddressbook, kwalletmanager…); keep Breeze unless elementary has the same
-meaning. System Settings leftovers: `preferences-desktop-plasma`,
-`preferences-system-windows(-actions)`, `preferences-desktop-mouse` (elementary
-`input-mouse` did not render cleanly at 32 px, recheck), `preferences-system-login`,
-`preferences-web-browser-shortcuts`, `plasma-search`.
+**Applications (83; 88 at 23c4726)**: mostly KDE app icons (okular, kmail,
+kdeconnect, kwalletmanager…); keep Breeze unless elementary has the same
+meaning.
+- [x] Same meaning, mapped like Dolphin/Kate: `kaddressbook` →
+      `x-office-address-book`, `korganizer` and `office-calendar` →
+      `x-office-calendar`, `ksysguardd` → `utilities-system-monitor`.
+- [ ] Still open: `preferences-desktop-plasma`, `preferences-system-windows(-actions)`
+      (`window-new` means "new window"; `preferences-desktop-workspaces` is virtual
+      desktops), `preferences-system-login` (`system-lock-screen` is the lock
+      screen, not login). `preferences-desktop-mouse`: elementary's 32 px
+      `input-mouse` still overflows its canvas (rechecked 2026-12-04).
 
-**Places (17)**
+**Places (15; 17 at 23c4726)**
 - [ ] Folder-with-badge names: `folder-important`, `folder-encrypted/decrypted`,
       `folder-games`, `folder-development`, `folder-mail`, `folder-print`,
       `folder-tar`, `folder-book`, `folder-bookmark`, `folder-temp`. Idea: one
       `derived.py` generator that puts an elementary emblem or glyph on the
       folder (like the Wi-Fi lock badges). Judge with `dev/sheet.py`.
-- [ ] `document-multiple`, `server-database`: look for elementary equivalents.
+- [x] `document-multiple(-symbolic)` → `edit-copy(-symbolic)` (two pages);
+      `server-database` → `office-database`.
 
-**Status (39; 47 at 23c4726)**
+**Status (38; 47 at 23c4726)**
 - [x] `system-suspend-inhibited/uninhibited` (battery applet's panel icon when
       there is no battery, and the "sleep is blocked" line): elementary's moon
       (`weather-clear-night-symbolic`, scaled 1.15: it is drawn 11x9 px) for
@@ -119,15 +133,19 @@ meaning. System Settings leftovers: `preferences-desktop-plasma`,
 - [ ] Optional: mic-on/camera-on red "recording" dot (Breeze separates recording
       from ready); `derived._with_dot` could mark the `*-on` names. Not done:
       waiting for a decision.
-- [ ] `dialog-positive` → `process-completed` (missed in 23c4726).
+- [x] `dialog-positive` → `process-completed` (missed in 23c4726).
 - [ ] `osd-*` (display switching OSD): no elementary art.
 - [ ] `weather-none-available`, `weather-hail`, `weather-freezing-rain`.
 - [ ] `input-keyboard-battery`, `phone-battery`, `input-mouse-battery`
       (Devices too): device + battery level; derive?
 
-**Emblems (9)**: `emblem-mounted/unmounted` (Dolphin places overlay),
-`emblem-encrypted-unlocked`, `emblem-added/remove`, `emblem-pause`, `package-*`
-(Get New Stuff dialogs).
+**Emblems (5; 9 at 23c4726)**
+- [x] `emblem-encrypted-unlocked` → `changes-allow-symbolic` (open padlock);
+      `emblem-pause` → `media-playback-pause`; `emblem-added/remove` →
+      `list-add/remove`. In Mono these follow their action targets and are
+      monochrome (the links follow Mono's swapped action icons).
+- [ ] `emblem-mounted/unmounted` (Dolphin places overlay): no elementary art.
+      `package-*` (Get New Stuff dialogs).
 
 **Devices (7)**: `cpu`, `auth-sim`, `input-touchscreen-symbolic`; `input-keyboard-virtual`
 is an existing `@breeze` decision (elementary's `onboard` app icon might fit).
@@ -157,6 +175,24 @@ shared MIME database (WPS Office, app-specific types); low priority.
 - Muted microphone in color: a dimmed color mic would lose elementary's slash;
   it stays the monochrome slashed mic in Elementary-KDE (tray and mute OSD),
   while the level names are color (user's choice).
+- Gear (`configure`, `settings-configure`) and pin in Elementary-KDE: stay
+  monochrome. elementary has no color pin, and its color gears are silver
+  (`open-menu`) or a dark round app icon (`preferences-system`); a color gear
+  would sit next to the monochrome pin in Kickoff's header.
+- `network-connect`/`network-disconnect`: elementary's only connection glyph
+  is the wired `<···>`, wrong on plasma-nm's Wi-Fi Connect buttons; mapping
+  only "disconnect" (`network-offline`) would split the button pair.
+- `view-preview`: elementary's `image-x-generic-symbolic` is a bare square frame.
+  `view-list-icons/details/tree`, `view-filter`: no grid, list, tree or funnel.
+- `sidebar-*`: elementary's `pane-show/hide` are a bracket with an arrow
+  (reads as log in/out) and their left/right mapping to KDE's names is unclear.
+- `draw-highlight`: elementary's highlighter is color-only; it would be the
+  only color tool among Spectacle's monochrome annotation tools.
+- `transform-move/scale`, `bookmark-remove`: no elementary art with that meaning.
+- `plasma-search`, `preferences-web-browser-shortcuts` (System Settings
+  Search / Web Search Keywords): elementary's color magnifier `system-search`
+  exists only in `actions/`, so in Mono it is swapped to the monochrome
+  `edit-find-symbolic`, out of place among the color settings icons.
 - `kdeconnect-tray(-symbolic)`: KDE Connect branding (falls under KDE app
   icons). `smartphone-symbolic` would fit the meaning; ask before changing.
 - Existing `@breeze` rules: `battery-profile-*`, `redshift-status-*`,

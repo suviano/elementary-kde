@@ -303,6 +303,54 @@ def disk_quota(out: Path) -> int:
     return count
 
 
+def half_star(out: Path) -> int:
+    """rating-half (Get New Stuff ratings): the left half of elementary's gold
+    starred and the right half of non-starred-symbolic, the outline the
+    unrated star uses (kde-aliases.txt), so it shows on dark backgrounds too.
+    KDE's own rating painter draws half stars the same way from those two
+    icons. elementary's semi-starred has a dark grey empty half, nearly
+    invisible on dark themes. Both stars share the same 16 px geometry.
+    Masks, not clip-path: QtSvg ignored clip-path on these groups."""
+    target = out / "status/16/rating-half.svg"
+    if target.exists():
+        return 0
+    gold = (out / "status/16/starred.svg").resolve().read_text(encoding="utf-8")
+    root = _ROOT_RE.search(gold)
+    if root is None:
+        raise ValueError("starred.svg: no <svg> element")
+    inner = re.sub(r"<metadata\b.*?</metadata>", "", gold[root.end():gold.rindex("</svg>")], flags=re.DOTALL)
+    outline = _path_data(out / "status/symbolic/non-starred-symbolic.svg")
+    _ = target.write_text((
+        '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"'
+        ' width="16" height="16" viewBox="0 0 16 16">'
+        f'\n  <defs>{STYLESHEET}'
+        '<mask id="half-left" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16">'
+        '<rect width="8" height="16" fill="#fff"/></mask>'
+        '<mask id="half-right" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16">'
+        '<rect x="8" width="8" height="16" fill="#fff"/></mask></defs>'
+        f'\n  <g mask="url(#half-left)">{inner}</g>'
+        f'\n  <g mask="url(#half-right)"><path class="ColorScheme-Text" fill="currentColor" d="{outline}"/></g>'
+        '\n</svg>\n'), encoding="utf-8")
+    return 1
+
+
+def list_remove(out: Path) -> int:
+    """list-remove-symbolic: elementary draws only a color minus (list-remove)
+    and its symbolic plus is tab-new-symbolic (list-add-symbolic is aliased to
+    it). The minus is that plus's horizontal bar: same length, thickness and
+    position, so the two match in a row of buttons."""
+    d = _path_data(out / "actions/symbolic/tab-new-symbolic.svg")
+    pairs: list[tuple[str, str]] = re.findall(r"(-?[\d.]+)[ ,]+(-?[\d.]+)", d)
+    pts = [(float(x), float(y)) for x, y in pairs]
+    left, right = min(x for x, _ in pts), max(x for x, _ in pts)
+    bar = sorted({y for x, y in pts if x == left})
+    if len(bar) != 2:
+        raise ValueError(f"tab-new-symbolic: expected a plus with one bar at x={left}, found y={bar}")
+    return _write(out, "actions/symbolic/list-remove-symbolic.svg",
+                  (f'\n  <path class="ColorScheme-Text" fill="currentColor" '
+                   f'd="M {left} {bar[0]} L {right} {bar[0]} L {right} {bar[1]} L {left} {bar[1]} Z"/>'))
+
+
 PANEL_SCALE = 'transform="translate(8 8) scale(0.85) translate(-8 -8)"'  # like the volume icons
 
 

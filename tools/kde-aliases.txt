@@ -202,6 +202,10 @@ konversation                            internet-chat
 help-browser                            system-help
 org.kde.khelpcenter                     system-help
 khelpcenter                             system-help
+kaddressbook                            x-office-address-book
+korganizer                              x-office-calendar
+office-calendar                         x-office-calendar
+ksysguardd                              utilities-system-monitor
 
 # ---- dialogs, buttons and toolbars (Plasma shell, Kirigami, KF6 widgets) ---
 # A plain name aliased to a color action icon comes with its -symbolic name
@@ -240,6 +244,17 @@ view-sort                               view-sort-ascending-symbolic
 view-sort-symbolic                      view-sort-ascending-symbolic
 document-share*                         emblem-shared-symbolic
 window-pin*                             view-pin-symbolic
+# add/remove: elementary's color plus and minus; the symbolic plus is tab-new,
+# the symbolic minus is derived from it (tools/derived.py). "Remove from list"
+# (edit-delete-remove; Breeze draws a red cross) is elementary's minus.
+list-add-symbolic                       tab-new-symbolic
+edit-delete-remove-symbolic             list-remove-symbolic
+edit-delete-remove                      list-remove
+configure-shortcuts*                    input-keyboard-symbolic
+view-split-left-right*                  view-dual-symbolic
+internet-services*                      preferences-system-network-symbolic
+map-globe*                              preferences-system-network-symbolic
+internet-web-browser-symbolic           preferences-system-network-symbolic
 help-contextual*                        help-info-symbolic
 help-donate*                            emblem-favorite-symbolic
 donate*                                 emblem-favorite-symbolic
@@ -269,6 +284,7 @@ data-error                              dialog-error
 data-warning                            dialog-warning
 data-information                        dialog-information
 data-success                            process-completed
+dialog-positive                         process-completed
 task-complete                           process-completed
 input-touchpad-off*                     touchpad-disabled-symbolic
 input-touchpad-on*                      input-touchpad-symbolic
@@ -318,10 +334,23 @@ emblem-information                      dialog-information
 emblem-success                          emblem-default
 emblem-locked                           emblem-readonly
 emblem-encrypted-locked                 emblem-readonly
+emblem-encrypted-unlocked*              changes-allow-symbolic
+# overlays on file and device icons: elementary's pause, plus and minus. The
+# links follow their targets, so in Mono they are monochrome like Mono's
+# other action icons.
+emblem-pause                            media-playback-pause
+emblem-added                            list-add
+emblem-remove                           list-remove
+document-multiple-symbolic              edit-copy-symbolic
+document-multiple                       edit-copy
+server-database                         office-database
 emblem-unavailable                      emblem-unreadable
+# rated: elementary's gold star; unrated: its outline star in the text color
+# (the color non-starred is dark grey, invisible on dark themes); rating-half
+# is derived from the two (tools/derived.py)
 rating                                  starred
-rating-unrated                          non-starred
-rating-half                             semi-starred
+rating-unrated-symbolic                 non-starred-symbolic
+rating-unrated                          non-starred-symbolic
 
 # ---- places ----------------------------------------------------------------
 # folder-<color> are recolored elementary folders (tools/derived.py); their
@@ -384,7 +413,9 @@ preferences-desktop-tablet              input-tablet
 preferences-desktop-gaming              input-gaming
 preferences-desktop-user-password       system-lock-screen
 preferences-desktop-user                system-users
-preferences-system-users                system-users
+# elementary's system-users is grey silhouettes; avatar-default is its round
+# teal user, closer to the other colored System Settings icons
+preferences-system-users                avatar-default
 preferences-security-symbolic           security-high-symbolic
 preferences-security                    security-high
 preferences-online-accounts             preferences-desktop-online-accounts
