@@ -4,7 +4,7 @@
         id='svg839'
         width='16'
         height='16'
-        viewBox='0 0 4.23333 4.23333'>
+        viewBox='0 0 4.23333 4.23333'><g transform="translate(2.116665 2.116665) scale(0.85) translate(-2.116665 -2.116665)">
   <defs><style type="text/css" id="current-color-scheme">.ColorScheme-Text{color:#555761;}.ColorScheme-NeutralText{color:#f9c440;}.ColorScheme-NegativeText{color:#c6262e;}.ColorScheme-PositiveText{color:#68b723;}.ColorScheme-Highlight{color:#3689e6;}</style></defs>
   <path
           id='path2'
@@ -33,4 +33,4 @@
           d='M 0.79375 2.11667 L 0.79375 3.175 L 3.43958 3.175 L 3.43958 2.11667 Z'
           class="ColorScheme-Text">
   </path>
-</svg>
+</g></svg>

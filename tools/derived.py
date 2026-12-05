@@ -167,6 +167,10 @@ TRAY_VARIANTS: list[tuple[str, str, float] | tuple[str, str, float, float]] = [
     # sleep allowed ("inhibited" is in DISABLED_VARIANTS below); the moon is
     # drawn small (11x9 px, a weather icon with stars), so it is scaled up
     ("status/symbolic/system-suspend-uninhibited", "status/symbolic/weather-clear-night-symbolic", MOON_SCALE),
+    # Lock Keys Status: elementary's caps/num lock keys are filled 16 px boxes
+    ("status/symbolic/input-caps-on", "status/symbolic/caps-lock-symbolic", 0.85),
+    ("status/symbolic/input-num-on", "status/symbolic/num-lock-symbolic", 0.85),
+    ("status/symbolic/input-combo-on", "status/symbolic/caps-lock-symbolic", 0.85),
 ]
 _ROOT_RE = re.compile(r"<svg\b[^>]*>", re.DOTALL)
 
@@ -176,10 +180,17 @@ def _scaled(text: str, source: str, scale: float, opacity: float | None = None) 
     root = _ROOT_RE.search(text)
     if root is None:
         raise ValueError(f"{source}: no <svg> element")
+    # centre in user units: the viewBox's when there is one (printer-symbolic
+    # draws in 0..4.23), else the width's
+    box = re.search(r"""\bviewBox\s*=\s*['"]([^'"]+)""", root.group(0))
     size = re.search(r"""\bwidth\s*=\s*['"]([\d.]+)""", root.group(0))
-    c = float(size.group(1)) / 2 if size else 8
+    if box:
+        x, y, w, h = (float(v) for v in box.group(1).replace(",", " ").split())
+        cx, cy = x + w / 2, y + h / 2
+    else:
+        cx = cy = float(size.group(1)) / 2 if size else 8
     end = text.rindex("</svg>")
-    return (f'{text[:root.end()]}<g transform="translate({c} {c}) scale({scale}) translate({-c} {-c})"'
+    return (f'{text[:root.end()]}<g transform="translate({cx} {cy}) scale({scale}) translate({-cx} {-cy})"'
             f'{"" if opacity is None else f" opacity={chr(34)}{opacity}{chr(34)}"}>'
             f"{text[root.end():end]}</g>{text[end:]}")
 
@@ -260,14 +271,19 @@ PANEL_DEVICES = [
     "media-optical", "media-flash", "media-floppy", "media-zip", "media-tape",
     "phone", "camera-photo", "multimedia-player",
 ]
+# Other panel icons that Plasma applets ask for under elementary's own
+# -symbolic names (Trash, Printers), drawn edge to edge too; scaled the same
+# way, so GTK sidebars and dialogs get them slightly smaller as well.
+PANEL_OWN = ["places/symbolic/user-trash-symbolic", "status/symbolic/user-trash-full-symbolic",
+             "devices/symbolic/printer-symbolic"]
 
 
 def devices(out: Path) -> int:
     """Scale the panel devices, each real file once (links follow). The
     applet's own icon, device-notifier, links to the removable drive."""
     done: set[Path] = set()
-    for name in PANEL_DEVICES:
-        real = (out / "devices/symbolic" / f"{name}-symbolic.svg").resolve()
+    for rel in [f"devices/symbolic/{name}-symbolic" for name in PANEL_DEVICES] + PANEL_OWN:
+        real = (out / f"{rel}.svg").resolve()
         if real in done or not real.is_relative_to(out.resolve()):
             continue
         _ = real.write_text(_scaled(real.read_text(encoding="utf-8"), real.name, 0.85), encoding="utf-8")

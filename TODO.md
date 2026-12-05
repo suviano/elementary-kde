@@ -14,6 +14,7 @@ How to work: see "Method" at the end and `dev/README.md`.
 | 2026-12-04 | 0da6b83 (tray round) | 450 | 5019 |
 | 2026-12-04 | 0da6b83 + section 1 (uncommitted) | 450 | 5018 |
 | 2026-12-04 | 0da6b83 + section 1 + backlog (uncommitted) | 428 | 4988 |
+| 2026-12-04 | 246b3fa + tray applets (uncommitted) | 416 | 4966 |
 
 Baseline snapshot of 23c4726: `reports/coverage-23c4726.json` (git-ignored;
 regenerate with `dev/measure.py --json` on a checkout of that commit if lost).
@@ -48,6 +49,36 @@ Emotes 2, MimeTypes 1.
       (elementary's round teal user), beside the other colored System Settings
       icons.
 
+- [x] **Tray applets looked out of place next to the color tray** (user,
+      2026-12-04): Disk Quota, Input Method, Trash, Vaults, Wallet, KDE Connect,
+      Lock Keys Status, Power & Battery, Printers. Names checked in each
+      applet's QML (panel names often get "-symbolic" appended). Elementary-KDE
+      (`kde-tray-color.txt`): disk quota → color drive,
+      `:limited` badge for high and new `:error` badge for critical; vault →
+      `folder:locked` / error `folder:limited`; wallet → gold padlock closed /
+      open (`changes-prevent/allow`); KDE Connect → `phone`; input method →
+      color `input-keyboard`; Power & Battery without a battery
+      (`speedometer-symbolic`) → `preferences-system-power`. Both themes
+      (`kde-aliases.txt`): lock keys `input-num-on` → `num-lock-symbolic`,
+      `input-combo-on` → `caps-lock-symbolic` (were Breeze); wallet →
+      `changes-prevent/allow-symbolic`; `kdeconnect-tray(-symbolic)` →
+      `phone(-symbolic)`. Lock keys, Trash and Printers stay monochrome
+      (section 4).
+- [x] **Disk quota, trash, lock keys and printer too big in the tray** (user,
+      2026-12-04): all four were drawn edge to edge (19–22 px at 22 px).
+      Now 0.85 like the other panel icons: color drive via the new
+      `:panel` modifier (`kde-tray-color.txt`), lock keys via derived
+      `input-caps/num/combo-on` (`TRAY_VARIANTS`), trash and printer
+      scaled in place (`derived.PANEL_OWN`, so GTK sidebars/dialogs get them
+      0.85 too, as with the panel drives). `_scaled` now centres on the
+      viewBox (printer-symbolic draws in 0..4.23 units).
+- [ ] Mono: Vaults (`plasmavault*`) and Input Method still on Breeze; a
+      monochrome folder + padlock badge could be derived (`derived.py`, like
+      the Wi-Fi lock), which would also cover `folder-encrypted/decrypted`.
+- [ ] Elementary-KDE: `speedometer-symbolic` is also a plasma-systemmonitor
+      page icon, which now shows the yellow power icon there. Check it; if it
+      looks wrong, Power & Battery has no other name to hook.
+
 ## 2. Still to verify visually (after `mise run install`)
 
 - [ ] Kirigami inline messages (`data-error/warning/information/success`), e.g.
@@ -64,6 +95,7 @@ Emotes 2, MimeTypes 1.
       OSD, sleep blocked/allowed OK. Camera off shows the monochrome slashed
       webcam (as designed); disk quota shows the monochrome plain drive (as
       designed; the badged states need usage above the applet's thresholds).
+      Superseded in Elementary-KDE by the tray-applets round (color drive).
 - [ ] Camera indicator while a camera is in use (`camera-on`, 0.85 webcam): not
       seen yet.
 - [x] Section 1 + backlog round, reviewed 2026-12-04: add/remove buttons
@@ -129,7 +161,8 @@ meaning.
 - [x] `disk-quota*` (diskquota applet): panel drive for normal/low (Breeze's
       orange state; elementary has no fill levels), the Wi-Fi "limited" badge cut into
       the lower right for high (yellow) and critical (red); plain `disk-quota`
-      (applet icon) → color `drive-harddisk`.
+      (applet icon) → color `drive-harddisk`. That is Mono now; Elementary-KDE's
+      tray shows the color drive with badges (tray-applets round, section 1).
 - [ ] Optional: mic-on/camera-on red "recording" dot (Breeze separates recording
       from ready); `derived._with_dot` could mark the `*-on` names. Not done:
       waiting for a decision.
@@ -193,8 +226,26 @@ shared MIME database (WPS Office, app-specific types); low priority.
   Search / Web Search Keywords): elementary's color magnifier `system-search`
   exists only in `actions/`, so in Mono it is swapped to the monochrome
   `edit-find-symbolic`, out of place among the color settings icons.
-- `kdeconnect-tray(-symbolic)`: KDE Connect branding (falls under KDE app
-  icons). `smartphone-symbolic` would fit the meaning; ask before changing.
+- `kdeconnect`: KDE Connect's app icon stays Breeze (branding). The tray
+  icon `kdeconnect-tray(-symbolic)` is now elementary's phone (user asked,
+  2026-12-04).
+- `input-keyboard-virtual*`: Breeze in Mono; Elementary-KDE's tray shows
+  elementary's color keyboard (user asked, 2026-12-04). The "virtual" meaning
+  and the show/hide arrows are lost; the applet draws its own red badge when
+  the on-screen keyboard is unavailable.
+- Trash and Printers in Elementary-KDE's tray: stay elementary's monochrome
+  glyphs (user's choice, 2026-12-04). The applets ask for
+  `user-trash(-full)-symbolic` / `printer-symbolic`, which elementary draws
+  itself; color art under those names becomes a flat white silhouette in GTK
+  apps (checked with GTK's symbolic loader: Nautilus sidebar, file chooser).
+- Lock Keys Status: monochrome in both themes (user's choice, 2026-12-04);
+  elementary has no color caps/num lock art, and tinting was declined.
+- Power profiles (`battery-profile-powersave/performance(-symbolic)`, and
+  plain `speedometer` for balanced: popup header, panel icon on a non-default
+  profile): stay Breeze (user's choice, 2026-12-04). elementary has no
+  leaf/gauge/rocket art; its battery levels read as charge, the moon already
+  means sleep, gears mean "run". Only `speedometer-symbolic` (Power & Battery
+  without a battery) is elementary's bolt.
 - Existing `@breeze` rules: `battery-profile-*`, `redshift-status-*`,
   `input-keyboard-virtual*`, `network-vpn*`, `audio-radio*`, `update-busy*`.
 - Emotes, KDE app icons without an elementary equivalent.

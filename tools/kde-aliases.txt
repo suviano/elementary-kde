@@ -154,7 +154,13 @@ brightness-*                            display-brightness-symbolic
 redshift-status-*                       @breeze
 
 # ---- input / media / devices ----------------------------------------------
-input-caps-on*                          caps-lock-symbolic
+# Lock Keys Status: panel versions of elementary's caps/num lock keys
+# (tools/derived.py). It asks for input-num-on-symbolic and
+# input-combo-on-symbolic, which KDE shortens to these; caps and num on
+# together show the caps key.
+input-caps-on*                          input-caps-on
+input-num-on*                           input-num-on
+input-combo-on*                         input-combo-on
 input-keyboard-virtual*                 @breeze
 input-keyboard-brightness*              keyboard-brightness-symbolic
 media-playback-playing*                 media-playback-playing
@@ -329,6 +335,11 @@ monitor-symbolic                        video-display-symbolic
 monitor                                 video-display
 smartphone-symbolic                     phone-symbolic
 smartphone                              phone
+kdeconnect-tray-symbolic                phone-symbolic
+kdeconnect-tray                         phone
+# Wallet Manager's tray icon: elementary's padlock, closed / open
+wallet-closed*                          changes-prevent-symbolic
+wallet-open*                            changes-allow-symbolic
 printer-laser                           printer
 emblem-information                      dialog-information
 emblem-success                          emblem-default

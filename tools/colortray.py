@@ -26,9 +26,11 @@ import derived
 
 SVG = "{http://www.w3.org/2000/svg}"
 SIZE_PREF = ["24", "32", "16", "48", "64", "128", "tray"]  # tray is 22 px; then icons drawn here
-MODIFIERS = {"dim", "locked", "limited", "dot"}
+MODIFIERS = {"panel", "dim", "locked", "limited", "error", "dot"}
+PANEL = 0.85  # like the monochrome panel icons (derived.py)
 DIM = 0.35  # a little stronger than the monochrome 0.3: color art is lighter
-BADGES = {"locked": "status/16/locked.svg", "limited": "status/16/dialog-warning.svg"}
+BADGES = {"locked": "status/16/locked.svg", "limited": "status/16/dialog-warning.svg",
+          "error": "status/16/dialog-error.svg"}
 DOT_COLOR = "#ed5353"  # elementary strawberry 300
 SKIP = {f"{SVG}metadata", "{http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd}namedview"}
 
@@ -109,6 +111,9 @@ def drawn(out: Path, source: Path, mods: list[str], prefixes: dict[str, str]) ->
         ET.register_namespace(prefix, uri)
     tree = ET.parse(source.resolve())
     root = tree.getroot()
+    if "panel" in mods:
+        c = _size(root) / 2
+        _ = _wrap(root, transform=f"translate({c} {c}) scale({PANEL}) translate({-c} {-c})")
     if "dim" in mods:
         _ = _wrap(root, opacity=f"{DIM}")
     for which in BADGES:
