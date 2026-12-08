@@ -137,9 +137,10 @@ mic-ready*                              audio-input-microphone
 disk-quota-critical*                    drive-harddisk:panel+error
 disk-quota-high*                        drive-harddisk:panel+limited
 disk-quota*                             drive-harddisk:panel
-# Vaults: Breeze draws a folder with a padlock
-plasmavault_error*                      folder:limited
-plasmavault*                            folder:locked
+# Vaults: Breeze draws a folder with a padlock. Only the panel names; the
+# plain ones (widget, popup) are the engraved folders (kde-aliases.txt)
+plasmavault_error-symbolic              folder:limited
+plasmavault-symbolic                    folder:locked
 # Wallet Manager's tray icon: wallet closed / open
 wallet-closed*                          changes-prevent
 wallet-open*                            changes-allow

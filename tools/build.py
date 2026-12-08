@@ -282,6 +282,8 @@ def build(src: Path, out: Path, breeze: Path) -> set[str]:
     print(f"generated {derived.brightness(out)} tray brightness icons")
     print(f"generated {derived.updates(out)} tray software-update icons")
     print(f"generated {derived.notifications(out)} tray notification icons")
+    folders = (derived.folder_glyphs(out), derived.folder_badges(out))
+    print(f"generated {folders[0]} engraved folders and {folders[1]} badged symbolic folders")
     print(f"scaled {derived.devices(out)} device icons for the panel")
     print(f"generated {derived.disk_quota(out)} tray disk-quota icons")
     print(f"generated {derived.half_star(out)} half rating star")

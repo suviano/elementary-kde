@@ -15,6 +15,9 @@ How to work: see "Method" at the end and `dev/README.md`.
 | 2026-12-04 | 0da6b83 + section 1 (uncommitted) | 450 | 5018 |
 | 2026-12-04 | 0da6b83 + section 1 + backlog (uncommitted) | 428 | 4988 |
 | 2026-12-04 | 246b3fa + tray applets (uncommitted) | 416 | 4966 |
+| 2026-12-05 | 8ff6cd3 (= tray applets round) | 416 | 4966 |
+| 2026-12-05 | 8ff6cd3 + folders/Vaults (uncommitted) | 406 | 4951 |
+| 2026-12-05 | 8ff6cd3 + folders/Vaults + backlog (uncommitted) | 387 | 4924 |
 
 Baseline snapshot of 23c4726: `reports/coverage-23c4726.json` (git-ignored;
 regenerate with `dev/measure.py --json` on a checkout of that commit if lost).
@@ -72,12 +75,26 @@ Emotes 2, MimeTypes 1.
       scaled in place (`derived.PANEL_OWN`, so GTK sidebars/dialogs get them
       0.85 too, as with the panel drives). `_scaled` now centres on the
       viewBox (printer-symbolic draws in 0..4.23 units).
-- [ ] Mono: Vaults (`plasmavault*`) and Input Method still on Breeze; a
-      monochrome folder + padlock badge could be derived (`derived.py`, like
-      the Wi-Fi lock), which would also cover `folder-encrypted/decrypted`.
-- [ ] Elementary-KDE: `speedometer-symbolic` is also a plasma-systemmonitor
-      page icon, which now shows the yellow power icon there. Check it; if it
-      looks wrong, Power & Battery has no other name to hook.
+- [x] Mono: Vaults (`plasmavault*`) still on Breeze. Now
+      `derived.folder_badges`: elementary's `folder-symbolic` with the Wi-Fi
+      icons' padlock badge (`folder-encrypted/locked-symbolic`), open padlock
+      (`folder-decrypted-symbolic`) or yellow warning badge
+      (`folder-important-symbolic`); `plasmavault(_error)-symbolic` alias to
+      them. The plain `plasmavault(_error)` (widget, popup, "No Vaults")
+      are the engraved color folders (`folder-encrypted`, `folder-important`,
+      below) in both themes; Elementary-KDE's tray rule now matches only the
+      `-symbolic` panel names (it had also caught the plain names, so KDE
+      picked between two links per size). Input Method in Mono: stays Breeze
+      (section 4, `input-keyboard-virtual*`).
+- [x] Elementary-KDE: `speedometer-symbolic`. Checked: System Monitor's
+      Overview *page* asks for plain `speedometer` (Breeze, section 4).
+      `speedometer-symbolic` is only the "Open Overview Page" desktop action
+      (right-click System Monitor in Kickoff / task manager), where it is the
+      yellow power bolt next to three monochrome Breeze icons
+      (`office-chart-line-`, `view-process-system-`, `applications-all-symbolic`).
+      Left as is: Power & Battery has no other name to hook. **User to
+      decide** after looking: keep, or drop the tray rule (Power & Battery
+      without a battery goes back to Breeze's speedometer).
 
 ## 2. Still to verify visually (after `mise run install`)
 
@@ -102,6 +119,25 @@ Emotes 2, MimeTypes 1.
       (Time Zones, Bluetooth, wallpaper), Dolphin split view / shortcuts /
       multi-file Properties, KAddressBook / KOrganizer / System Monitor widget,
       rating stars, Users icon: OK.
+- [ ] Engraved folders (folders/Vaults round): Dolphin → Places panel and
+      a folder's "Properties → icon" picker (search `folder-`), at small sizes
+      (Places panel 16/22 px: are the 16/24 px glyphs legible?) and in icon
+      view at 48+. Plasma Vaults widget: panel icon (Mono: folder + padlock
+      badge; error: yellow badge), the popup's vault list and the widget's
+      icon in the widget explorer (engraved padlock folder). Elementary-KDE:
+      the Vaults tray icon should look unchanged (color folder, padlock in the
+      corner); its tray rule now matches only the `-symbolic` names, which
+      the applet asks for in a panel.
+- [ ] System Monitor right-click "Open Overview Page" (speedometer, section 1).
+- [ ] Backlog round 2026-12-05: Get New Stuff (e.g. System Settings →
+      Colors → "Get New…"): filter menu (All / Installed / Updateable) and the
+      check / orange badge on entries. Kickoff → History (`view-history`).
+      Kirigami list drag handles (e.g. System Settings → Window Management →
+      Task Switcher, or Kickoff favourites edit): elementary's handle is
+      mid-grey by design, lower contrast than Breeze's arrows. Timer widget: edit / delete
+      entry buttons. Applet settings dialogs: "General" page icon (desktop
+      with dock). Battery applet with a Bluetooth mouse / keyboard / phone
+      (KDE Connect). Dragon Player volume button.
 - [ ] Emblems: paused printer job or audio stream (`emblem-pause`), unlocked
       Plasma Vault (`emblem-encrypted-unlocked`), `emblem-added/remove`: not
       seen yet.
@@ -115,7 +151,7 @@ colors and Places; Kickoff Education; Users avatar picker unchanged.
 Counts are how many installed components reference the name (`dev/usage.py`).
 Regenerate the full list with `dev/measure.py --usage reports/usage.tsv`.
 
-**Actions (275; 285 at 23c4726)**
+**Actions (258; 270 at 8ff6cd3, 285 at 23c4726)**
 - [x] `list-add-symbolic` → `tab-new-symbolic` (elementary's bold plus);
       `list-remove-symbolic` derived (`derived.list_remove`: the plus's
       horizontal bar). Mono's `list-add`/`list-remove` now swap to them.
@@ -129,30 +165,51 @@ Regenerate the full list with `dev/measure.py --usage reports/usage.tsv`.
 - [x] Reviewed, left on Breeze (section 4): `network-connect/disconnect`,
       `view-preview`, `view-list-icons/details/tree`, `view-filter`,
       `sidebar-*`, `draw-highlight`, `transform-move/scale`, `bookmark-remove`.
-- [ ] `configure-toolbars`: not reviewed yet.
+- [x] Mapped (2026-12-05): `entry-delete(-symbolic)` ("delete this entry",
+      Breeze's red trash) → `edit-delete`; `edit-entry(-symbolic)` →
+      `document-edit` (pencil); `handle-sort*` (Kirigami's drag handle) →
+      `list-drag-handle-symbolic`; `view-history(-symbolic)` (Kickoff, color
+      picker) → `document-open-recent`; `zoom-fit-page(-symbolic)` →
+      `zoom-fit-best`; `player-volume(-muted)*` → full-size
+      `audio-volume-high/muted-symbolic`; `globe*` → the line globe like
+      `map-globe`; `go-next/previous-rtl-symbolic` → elementary's
+      `-symbolic-rtl` files (side effect: Mono's `go-next/previous-rtl` now
+      swap to them too; before, they stayed elementary's color arrows).
+- [x] Reviewed, left on Breeze (section 4): `configure-toolbars`,
+      `archive-extract`, `bookmarks-organize`, `zoom-fit-width/height`,
+      `media-mount`, `document-preview`, `view-calendar-day`, `player-time`,
+      `virtual-desktops`, `edit-link`, `error-symbolic`.
 
-**Applications (83; 88 at 23c4726)**: mostly KDE app icons (okular, kmail,
+**Applications (81; 82 at 8ff6cd3, 88 at 23c4726)**: mostly KDE app icons (okular, kmail,
 kdeconnect, kwalletmanager…); keep Breeze unless elementary has the same
 meaning.
 - [x] Same meaning, mapped like Dolphin/Kate: `kaddressbook` →
       `x-office-address-book`, `korganizer` and `office-calendar` →
       `x-office-calendar`, `ksysguardd` → `utilities-system-monitor`.
-- [ ] Still open: `preferences-desktop-plasma`, `preferences-system-windows(-actions)`
-      (`window-new` means "new window"; `preferences-desktop-workspaces` is virtual
-      desktops), `preferences-system-login` (`system-lock-screen` is the lock
-      screen, not login). `preferences-desktop-mouse`: elementary's 32 px
-      `input-mouse` still overflows its canvas (rechecked 2026-12-04).
+- [x] `preferences-desktop-plasma` (applet settings dialogs' "General" page)
+      → `preferences-desktop` (elementary's desktop settings).
+- [x] Left on Breeze (section 4): `preferences-system-windows(-actions)`,
+      `preferences-system-login`, `preferences-desktop-cursors`,
+      `preferences-desktop-mouse`.
 
-**Places (15; 17 at 23c4726)**
-- [ ] Folder-with-badge names: `folder-important`, `folder-encrypted/decrypted`,
-      `folder-games`, `folder-development`, `folder-mail`, `folder-print`,
-      `folder-tar`, `folder-book`, `folder-bookmark`, `folder-temp`. Idea: one
-      `derived.py` generator that puts an elementary emblem or glyph on the
-      folder (like the Wi-Fi lock badges). Judge with `dev/sheet.py`.
+**Places (5; 15 at 8ff6cd3, 17 at 23c4726)**
+- [x] Folder-with-badge names (`derived.folder_glyphs`): elementary's tan
+      folder with an elementary symbolic glyph engraved on the front, the way
+      elementary draws its own folder-documents/-download/-remote at 32 px and
+      up (glyph in #7e5514 at 0.6 over a white copy 1 px lower at 0.3; box
+      measured on folder-download). `folder-encrypted`/`-locked` padlock,
+      `-decrypted` open padlock, `-important` emblem-important, `-games`
+      gamepad, `-development` terminal, `-mail` mailbox tray (no envelope
+      glyph), `-print` printer, `-tar` package, `-bookmark` star (elementary's
+      bookmarks), `-temp` clock. At 16 and 24 px elementary never engraves
+      (its folder-download there is a green circle); these use larger glyph
+      boxes (8 and 11 px) so they stay legible. **To confirm visually**
+      (section 2). Their `-symbolic` names stay Breeze (checked with kfind).
+- [x] `folder-book`, `folder-comic-symbolic`: left on Breeze (section 4).
 - [x] `document-multiple(-symbolic)` → `edit-copy(-symbolic)` (two pages);
       `server-database` → `office-database`.
 
-**Status (38; 47 at 23c4726)**
+**Status (32; 33 at 8ff6cd3, 47 at 23c4726)**
 - [x] `system-suspend-inhibited/uninhibited` (battery applet's panel icon when
       there is no battery, and the "sleep is blocked" line): elementary's moon
       (`weather-clear-night-symbolic`, scaled 1.15: it is drawn 11x9 px) for
@@ -169,18 +226,26 @@ meaning.
 - [x] `dialog-positive` → `process-completed` (missed in 23c4726).
 - [ ] `osd-*` (display switching OSD): no elementary art.
 - [ ] `weather-none-available`, `weather-hail`, `weather-freezing-rain`.
-- [ ] `input-keyboard-battery`, `phone-battery`, `input-mouse-battery`
-      (Devices too): device + battery level; derive?
+- [x] `input-keyboard-battery`, `phone-battery(-symbolic)`,
+      `input-mouse-battery-symbolic` (battery applet's peripherals) → the
+      device icon, as KDE's dash-shortening already gives
+      `input-gaming-battery` and `audio-headphones-battery`. Plain
+      `input-mouse-battery` gets the monochrome `input-mouse-symbolic` (the
+      automatic plain → -symbolic step); the color mouse overflows its canvas.
 
-**Emblems (5; 9 at 23c4726)**
+**Emblems (2; 5 at 8ff6cd3, 9 at 23c4726)**
 - [x] `emblem-encrypted-unlocked` → `changes-allow-symbolic` (open padlock);
       `emblem-pause` → `media-playback-pause`; `emblem-added/remove` →
       `list-add/remove`. In Mono these follow their action targets and are
       monochrome (the links follow Mono's swapped action icons).
 - [ ] `emblem-mounted/unmounted` (Dolphin places overlay): no elementary art.
-      `package-*` (Get New Stuff dialogs).
+- [x] `package-available` → `package-x-generic`, `package-installed-updated`
+      → `emblem-default` (green check), `package-installed-outdated` →
+      `software-update-available` (elementary's orange update badge): Get New
+      Stuff's filter menu (All / Installed / Updateable) and entry badges.
+      `package-*-locked` stay Breeze.
 
-**Devices (7)**: `cpu`, `auth-sim`, `input-touchscreen-symbolic`; `input-keyboard-virtual`
+**Devices (4; 6 at 8ff6cd3)**: `cpu`, `auth-sim`, `input-touchscreen-symbolic`; `input-keyboard-virtual`
 is an existing `@breeze` decision (elementary's `onboard` app icon might fit).
 
 **MimeTypes (1)**: `text-wiki`. The other 125 inherited names are not in the
@@ -222,6 +287,22 @@ shared MIME database (WPS Office, app-specific types); low priority.
 - `draw-highlight`: elementary's highlighter is color-only; it would be the
   only color tool among Spectacle's monochrome annotation tools.
 - `transform-move/scale`, `bookmark-remove`: no elementary art with that meaning.
+- Actions without elementary art of that meaning (reviewed 2026-12-05):
+  `configure-toolbars`, `archive-extract`, `bookmarks-organize`, `media-mount`
+  (eject is the opposite), `zoom-fit-width/height` (elementary's fit-best has
+  no axis), `document-preview` (print preview is another action),
+  `view-calendar-day` (would merge with the week/month views),
+  `player-time`, `edit-link` (elementary's link has an "insert" plus),
+  `error-symbolic` (Breeze draws a prohibition sign).
+- `virtual-desktops`: elementary's `preferences-desktop-workspaces` is
+  color-only; it would stay color in Mono's task manager menu.
+- `preferences-system-windows(-actions)`, `preferences-desktop-cursors`,
+  `preferences-system-login`: no window-management, cursor or login-screen
+  art (`window-new` is "new window", `system-lock-screen` the lock screen).
+  `preferences-desktop-mouse` and plain `input-mouse-battery`: elementary's
+  color `input-mouse` overflows its canvas at 32 px.
+- `folder-book`: no book glyph (`x-office-address-book` means contacts);
+  `folder-comic-symbolic` (comic widget): no comic glyph.
 - `plasma-search`, `preferences-web-browser-shortcuts` (System Settings
   Search / Web Search Keywords): elementary's color magnifier `system-search`
   exists only in `actions/`, so in Mono it is swapped to the monochrome

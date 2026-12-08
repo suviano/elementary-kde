@@ -48,6 +48,14 @@ battery-090*                            battery-full-symbolic
 battery-100*                            battery-full-symbolic
 battery-full-charging                   battery-full-charging-symbolic
 battery-ups*                            uninterruptible-power-supply-symbolic
+# peripheral batteries in the battery applet: the device's own icon, as KDE's
+# dash-shortening already gives input-gaming- and audio-headphones-battery.
+# Plain input-mouse-battery stays Breeze: elementary's color mouse overflows
+# its canvas (see preferences-desktop-mouse in TODO.md).
+input-mouse-battery-symbolic            input-mouse-symbolic
+input-keyboard-battery                  input-keyboard
+phone-battery-symbolic                  phone-symbolic
+phone-battery                           phone
 battery-profile-*                       @breeze
 battery-*                               @breeze
 
@@ -258,8 +266,29 @@ edit-delete-remove-symbolic             list-remove-symbolic
 edit-delete-remove                      list-remove
 configure-shortcuts*                    input-keyboard-symbolic
 view-split-left-right*                  view-dual-symbolic
+# "edit this entry": elementary's pencil
+edit-entry-symbolic                     document-edit-symbolic
+edit-entry                              document-edit
+# "delete this entry" (timer/dictionary widgets; Breeze draws a red trash can)
+entry-delete-symbolic                   edit-delete-symbolic
+entry-delete                            edit-delete
+# Kirigami's drag handle for reordering list items
+handle-sort*                            list-drag-handle-symbolic
+# history lists (Kickoff, color picker): clock with a back arrow
+view-history-symbolic                   document-open-recent-symbolic
+view-history                            document-open-recent
+# fit the whole page; fit-width/-height stay Breeze (no axis in elementary's)
+zoom-fit-page-symbolic                  zoom-fit-best-symbolic
+zoom-fit-page                           zoom-fit-best
+# media player volume buttons (Dragon, KDE Connect, Kirigami Addons player)
+player-volume-muted*                    audio-volume-muted-symbolic
+player-volume*                          audio-volume-high-symbolic
+# right-to-left arrows: elementary's -symbolic-rtl files
+go-next-rtl-symbolic                    go-next-symbolic-rtl
+go-previous-rtl-symbolic                go-previous-symbolic-rtl
 internet-services*                      preferences-system-network-symbolic
 map-globe*                              preferences-system-network-symbolic
+globe*                                  preferences-system-network-symbolic
 internet-web-browser-symbolic           preferences-system-network-symbolic
 help-contextual*                        help-info-symbolic
 help-donate*                            emblem-favorite-symbolic
@@ -309,6 +338,14 @@ disk-quota-high*                        disk-quota-high
 disk-quota-low*                         drive-harddisk-symbolic
 disk-quota-symbolic                     drive-harddisk-symbolic
 disk-quota                              drive-harddisk
+# Vaults: the panel asks for plasmavault(_error)-symbolic, the popup and the
+# widget for the plain names. Folders with a padlock / warning are derived
+# (tools/derived.py: engraved color folders, badged symbolic folders).
+# Elementary-KDE's tray replaces the panel names (kde-tray-color.txt).
+plasmavault_error-symbolic              folder-important-symbolic
+plasmavault_error                       folder-important
+plasmavault-symbolic                    folder-encrypted-symbolic
+plasmavault                             folder-encrypted
 # battery applet without a battery: sleep allowed / blocked (elementary's moon)
 system-suspend-uninhibited*             system-suspend-uninhibited
 system-suspend-inhibited*               system-suspend-inhibited
@@ -356,6 +393,11 @@ document-multiple-symbolic              edit-copy-symbolic
 document-multiple                       edit-copy
 server-database                         office-database
 emblem-unavailable                      emblem-unreadable
+# Get New Stuff: filter menu (All / Installed / Updateable) and the badges
+# on installed and updatable entries
+package-available                       package-x-generic
+package-installed-updated               emblem-default
+package-installed-outdated              software-update-available
 # rated: elementary's gold star; unrated: its outline star in the text color
 # (the color non-starred is dark grey, invisible on dark themes); rating-half
 # is derived from the two (tools/derived.py)
@@ -412,6 +454,8 @@ applications-network-symbolic           applications-internet-symbolic
 preferences-desktop-color               preferences-desktop-theme
 preferences-desktop-icons               preferences-desktop-theme
 preferences-desktop-plasma-theme        preferences-desktop-theme
+# applet settings dialogs' "General" page: desktop settings
+preferences-desktop-plasma              preferences-desktop
 preferences-desktop-notification-bell   preferences-system-notifications
 preferences-desktop-notification        preferences-system-notifications
 preferences-desktop-default-applications preferences-desktop-applications

@@ -299,22 +299,120 @@ def disk_quota(out: Path) -> int:
     use the plain drive (kde-aliases.txt); elementary has no fill levels."""
     drive = (out / "devices/symbolic/drive-harddisk-symbolic.svg").resolve().read_text(encoding="utf-8")
     badge = _path_data(out / "emblems/symbolic/emblem-important-symbolic.svg")
-    root = _ROOT_RE.search(drive)
-    if root is None:
-        raise ValueError("drive-harddisk-symbolic.svg: no <svg> element")
-    end = drive.rindex("</svg>")
-
-    def badged(cls: str) -> str:  # badge circle: centre 12.5, radius ~3.1 (16 px * BADGE scale)
-        return (f'{drive[:root.end()]}'
-                '<defs><mask id="badge-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16">'
-                '<rect width="16" height="16" fill="#fff"/><circle cx="12.5" cy="12.5" r="4" fill="#000"/>'
-                f'</mask></defs><g mask="url(#badge-cut)">{drive[root.end():end]}</g>'
-                f'\n  <g {BADGE}><path class="{cls}" fill="currentColor" d="{badge}"/></g>{drive[end:]}')
     count = 0
     for name, cls in (("disk-quota-high", "ColorScheme-NeutralText"), ("disk-quota-critical", "ColorScheme-NegativeText")):
         target = out / "status/symbolic" / f"{name}.svg"
         if not target.exists():
-            _ = target.write_text(badged(cls), encoding="utf-8")
+            _ = target.write_text(_badged(drive, "drive-harddisk-symbolic.svg", badge, cls), encoding="utf-8")
+            count += 1
+    return count
+
+
+def _badged(text: str, source: str, badge: str, cls: str) -> str:
+    """A 16 px symbolic icon with a corner badge (path data `badge`, drawn in
+    `cls`) in the lower right, cut into the icon with a gap so it reads where
+    the icon fills its box. Badge circle: centre 12.5, radius ~3.1 (16 px *
+    BADGE scale); the cut has radius 4."""
+    root = _ROOT_RE.search(text)
+    if root is None:
+        raise ValueError(f"{source}: no <svg> element")
+    end = text.rindex("</svg>")
+    return (f'{text[:root.end()]}'
+            '<defs><mask id="badge-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16">'
+            '<rect width="16" height="16" fill="#fff"/><circle cx="12.5" cy="12.5" r="4" fill="#000"/>'
+            f'</mask></defs><g mask="url(#badge-cut)">{text[root.end():end]}</g>'
+            f'\n  <g {BADGE}><path class="{cls}" fill="currentColor" d="{badge}"/></g>{text[end:]}')
+
+
+# Folders with a purpose (folder-encrypted, folder-games...; Dolphin's places,
+# KIO's special folders, Plasma Vaults). elementary draws its own (documents,
+# download, remote...) at 32 px and up as the tan folder with a glyph engraved
+# on the front: the glyph in dark brown at 0.6 opacity over a white copy 1 px
+# lower at 0.3. These are made the same way from elementary's symbolic glyphs.
+# ENGRAVE is the glyph box per size (side, centre x, centre y), measured on
+# elementary's folder-download (a glyph that fills its box). At 16 and 24 px
+# elementary draws other art instead of a folder and never engraves; there the
+# boxes are larger than the 32 px proportions (8 and 11 px, not 6 and 9) so
+# the glyphs stay legible.
+FOLDER_GLYPHS = {
+    "folder-encrypted": "status/symbolic/changes-prevent-symbolic",    # padlock
+    "folder-locked": "status/symbolic/changes-prevent-symbolic",
+    "folder-decrypted": "status/symbolic/changes-allow-symbolic",      # open padlock
+    "folder-important": "emblems/symbolic/emblem-important-symbolic",
+    "folder-games": "devices/symbolic/input-gaming-symbolic",
+    "folder-development": "apps/symbolic/utilities-terminal-symbolic",
+    "folder-mail": "places/symbolic/mail-mailbox-symbolic",           # no envelope glyph
+    "folder-print": "devices/symbolic/printer-symbolic",
+    "folder-tar": "mimes/symbolic/package-x-generic-symbolic",
+    "folder-bookmark": "status/symbolic/starred-symbolic",           # elementary's bookmarks are stars
+    "folder-temp": "categories/symbolic/preferences-system-time-symbolic",  # clock, as Breeze
+}
+ENGRAVE = {"16": (8, 8, 10), "24": (11, 12, 15), "32": (12, 16, 20), "48": (18, 24, 30),
+           "64": (24, 32, 40), "128": (48, 64, 81)}
+ENGRAVE_INK = ('fill="#7e5514" opacity="0.6"', 'fill="#ffffff" opacity="0.3"')  # glyph, highlight
+SVG_NS = "{http://www.w3.org/2000/svg}"
+
+
+def _glyph(svg_file: Path) -> tuple[str, float]:
+    """All path shapes of a symbolic icon, without their own fills, and the
+    width of its viewBox (printer-symbolic draws in 0..4.23)."""
+    root = ET.parse(svg_file.resolve()).getroot()
+    box = root.get("viewBox")
+    width = float(box.replace(",", " ").split()[2]) if box else float(root.get("width", "16"))
+    shapes: list[str] = []
+    for e in root.iter(f"{SVG_NS}path"):
+        d = " ".join((e.get("d") or "").split())
+        if not d:
+            continue
+        rule = f' fill-rule="{r}"' if (r := e.get("fill-rule")) else ""
+        transform = f' transform="{t}"' if (t := e.get("transform")) else ""
+        shapes.append(f'<path{rule}{transform} d="{d}"/>')
+    if not shapes:
+        raise ValueError(f"{svg_file}: no path shapes")
+    return "".join(shapes), width
+
+
+def folder_glyphs(out: Path) -> int:
+    """Engraved folders for FOLDER_GLYPHS, one per size elementary draws its
+    folder in. Run before devices(), which scales printer-symbolic in place."""
+    count = 0
+    glyphs = {name: _glyph(out / f"{rel}.svg") for name, rel in FOLDER_GLYPHS.items()}
+    for size, (side, cx, cy) in ENGRAVE.items():
+        folder = (out / "places" / size / "folder.svg").resolve().read_text(encoding="utf-8")
+        end = folder.rindex("</svg>")
+        for name, (shapes, width) in glyphs.items():
+            target = out / "places" / size / f"{name}.svg"
+            if target.exists():
+                continue
+            s = side / width
+            place = f'transform="translate({cx - side / 2} {cy - side / 2}) scale({s:.6g})"'
+            ink, light = ENGRAVE_INK
+            engraving = (f'\n  <g {light}><g transform="translate(0 1)"><g {place}>{shapes}</g></g></g>'
+                         f'\n  <g {ink}><g {place}>{shapes}</g></g>\n')
+            _ = target.write_text(folder[:end] + engraving + folder[end:], encoding="utf-8")
+            count += 1
+    return count
+
+
+# Monochrome folders with a badge, for the Vaults applet in the panel
+# (plasmavault-symbolic, kde-aliases.txt) and the same names in sidebars:
+# elementary's folder-symbolic with the Wi-Fi icons' padlock / warning badge.
+FOLDER_BADGES = {
+    "folder-encrypted-symbolic": ("status/symbolic/changes-prevent-symbolic", "ColorScheme-Text"),
+    "folder-locked-symbolic": ("status/symbolic/changes-prevent-symbolic", "ColorScheme-Text"),
+    "folder-decrypted-symbolic": ("status/symbolic/changes-allow-symbolic", "ColorScheme-Text"),
+    "folder-important-symbolic": ("emblems/symbolic/emblem-important-symbolic", "ColorScheme-NeutralText"),
+}
+
+
+def folder_badges(out: Path) -> int:
+    folder = (out / "places/symbolic/folder-symbolic.svg").resolve().read_text(encoding="utf-8")
+    count = 0
+    for name, (badge, cls) in FOLDER_BADGES.items():
+        target = out / "places/symbolic" / f"{name}.svg"
+        if not target.exists():
+            _ = target.write_text(_badged(folder, "folder-symbolic.svg", _path_data(out / f"{badge}.svg"), cls),
+                                  encoding="utf-8")
             count += 1
     return count
 
