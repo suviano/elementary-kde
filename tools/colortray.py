@@ -26,12 +26,13 @@ import derived
 
 SVG = "{http://www.w3.org/2000/svg}"
 SIZE_PREF = ["24", "32", "16", "48", "64", "128", "tray"]  # tray is 22 px; then icons drawn here
-MODIFIERS = {"panel", "dim", "locked", "limited", "error", "dot"}
+MODIFIERS = {"panel", "dim", "locked", "limited", "error", "dot", "off"}
 PANEL = 0.85  # like the monochrome panel icons (derived.py)
 DIM = 0.35  # a little stronger than the monochrome 0.3: color art is lighter
 BADGES = {"locked": "status/16/locked.svg", "limited": "status/16/dialog-warning.svg",
           "error": "status/16/dialog-error.svg"}
 DOT_COLOR = "#ed5353"  # elementary strawberry 300
+SLASH_COLOR = "#ad5f00"  # elementary banana 900: reads on light and dark panels
 SKIP = {f"{SVG}metadata", "{http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd}namedview"}
 
 
@@ -100,6 +101,22 @@ def _dot(root: ET.Element) -> None:
     _ = ET.SubElement(root, f"{SVG}circle", {"cx": f"{cx}", "cy": f"{cy}", "r": f"{r}", "fill": DOT_COLOR})
 
 
+def _slash(root: ET.Element) -> None:
+    """A diagonal slash from upper left to lower right, cut out of the drawing
+    with a gap (like elementary's crossed-out symbolic icons)."""
+    s = _size(root)
+    a, b, w, gap = 0.12 * s, 0.88 * s, 0.11 * s, 0.07 * s
+    line = {"x1": f"{a}", "y1": f"{a}", "x2": f"{b}", "y2": f"{b}", "stroke-linecap": "round"}
+    group = _wrap(root, mask="url(#tray-slash-cut)")
+    defs = ET.Element(f"{SVG}defs")
+    root.insert(list(root).index(group), defs)
+    mask = ET.SubElement(defs, f"{SVG}mask", {"id": "tray-slash-cut", "maskUnits": "userSpaceOnUse",
+                                              "x": "0", "y": "0", "width": f"{s}", "height": f"{s}"})
+    _ = ET.SubElement(mask, f"{SVG}rect", {"width": f"{s}", "height": f"{s}", "fill": "#fff"})
+    _ = ET.SubElement(mask, f"{SVG}line", line | {"stroke": "#000", "stroke-width": f"{w + 2 * gap}"})
+    _ = ET.SubElement(root, f"{SVG}line", line | {"stroke": SLASH_COLOR, "stroke-width": f"{w}"})
+
+
 def drawn(out: Path, source: Path, mods: list[str], prefixes: dict[str, str]) -> Path:
     """Write `source` with `mods` applied into <context>/tray/; returns the file."""
     ctx = source.relative_to(out).parts[0]
@@ -121,6 +138,8 @@ def drawn(out: Path, source: Path, mods: list[str], prefixes: dict[str, str]) ->
             _badge(out, root, which)
     if "dot" in mods:
         _dot(root)
+    if "off" in mods:
+        _slash(root)
     target.parent.mkdir(exist_ok=True)
     tree.write(target, encoding="utf-8", xml_declaration=True, method="xml")
     return target
@@ -162,6 +181,9 @@ def apply(out: Path, rules: list[aliases.Rule], breeze: Path, own_small: Contain
     _ = suns(out)
     bz = aliases.index_breeze(breeze)
     # Breeze names, literal rule names, and the tray names derived.py wrote here
+    # a leading "!" replaces the name even where elementary draws it itself
+    forced = {p[1:] for p, _ in rules if p.startswith("!")}
+    rules = [(p.removeprefix("!"), t) for p, t in rules]
     names = sorted(set(bz) | {p for p, _ in rules if not any(c in p for c in "*?[")}
                    | {f.stem for f in _glob(out, "symbolic/*.svg")})
     stats: defaultdict[str, int] = defaultdict(int)
@@ -171,7 +193,7 @@ def apply(out: Path, rules: list[aliases.Rule], breeze: Path, own_small: Contain
         rule = next((t for p, t in rules if fnmatch.fnmatchcase(name, p)), None)
         if rule is None:
             continue
-        if name in own_small:
+        if name in own_small and name not in forced:
             stats["kept elementary's own"] += 1
             kept.append(name)
             continue
