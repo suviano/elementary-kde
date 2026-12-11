@@ -115,6 +115,18 @@ update-medium*                          software-update-available
 update-high*                            software-update-urgent
 system-reboot-update*                   system-reboot
 
+# ---- session and power: Kickoff's footer and Session menu, the logout screen --
+# elementary draws these in color only at 32/48 px, so at 16/22 px they fell to
+# the -symbolic glyphs next to Sleep's color disc (system-suspend, 32 px only).
+# Hibernate already falls back to system-suspend.
+system-shutdown-update*                 system-shutdown
+system-shutdown                         system-shutdown
+system-reboot                           system-reboot
+system-log-out                          system-log-out
+system-lock-screen                      system-lock-screen
+system-switch-user                      system-users
+system-save-session                     document-save
+
 # ---- brightness: the panel sun in elementary's yellow and orange -------------
 brightness-high*                        brightness-high
 brightness-low*                         brightness-low
