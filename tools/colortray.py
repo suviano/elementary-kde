@@ -26,11 +26,11 @@ import derived
 
 SVG = "{http://www.w3.org/2000/svg}"
 SIZE_PREF = ["24", "32", "16", "48", "64", "128", "tray"]  # tray is 22 px; then icons drawn here
-MODIFIERS = {"panel", "dim", "locked", "limited", "error", "dot", "off"}
+MODIFIERS = {"panel", "dim", "locked", "limited", "error", "connected", "dot", "off"}
 PANEL = 0.85  # like the monochrome panel icons (derived.py)
 DIM = 0.35  # a little stronger than the monochrome 0.3: color art is lighter
 BADGES = {"locked": "status/16/locked.svg", "limited": "status/16/dialog-warning.svg",
-          "error": "status/16/dialog-error.svg"}
+          "error": "status/16/dialog-error.svg", "connected": "emblems/16/emblem-default.svg"}
 DOT_COLOR = "#ed5353"  # elementary strawberry 300
 SLASH_COLOR = "#ad5f00"  # elementary banana 900: reads on light and dark panels
 SKIP = {f"{SVG}metadata", "{http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd}namedview"}

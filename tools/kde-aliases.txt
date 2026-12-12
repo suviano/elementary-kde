@@ -129,6 +129,7 @@ network-vpn*                            @breeze
 # ---- bluetooth ------------------------------------------------------------
 # panel versions of elementary's rune (tools/derived.py, TRAY_VARIANTS)
 network-bluetooth-inactive*             network-bluetooth-inactive
+network-bluetooth-activated*            network-bluetooth-activated
 network-bluetooth*                      network-bluetooth
 preferences-system-bluetooth-inactive*  bluetooth-disabled-symbolic
 preferences-system-bluetooth*           bluetooth-symbolic

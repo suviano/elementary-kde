@@ -131,7 +131,20 @@ def bluetooth_tethering(out: Path) -> int:
             f'<path class="ColorScheme-Text" fill="currentColor" d="{wifi}"/></g>'
             f'\n  <g transform="translate(6.7 -0.25) scale(0.75)">'
             f'<path class="ColorScheme-Text" fill="currentColor" d="{rune}"/></g>')
-    return _write(out, "status/symbolic/network-wireless-bluetooth-symbolic.svg", body)
+    tethering = _write(out, "status/symbolic/network-wireless-bluetooth-symbolic.svg", body)
+    return tethering + bluetooth_connected(out)
+
+
+def bluetooth_connected(out: Path) -> int:
+    """A device connected (network-bluetooth-activated): the panel rune (0.8,
+    as network-bluetooth in TRAY_VARIANTS) between two dots, Breeze's sign for
+    a live link. Rune bounds at 0.8: x 4.6-11.1, so the dots sit at 2 and 14."""
+    rune = _path_data(out / "devices/symbolic/bluetooth-symbolic.svg")
+    body = (f'\n  <g transform="translate(8 8) scale(0.8) translate(-8 -8)">'
+            f'<path class="ColorScheme-Text" fill="currentColor" d="{rune}"/></g>'
+            f'\n  <circle class="ColorScheme-Text" fill="currentColor" cx="2" cy="8" r="1"/>'
+            f'\n  <circle class="ColorScheme-Text" fill="currentColor" cx="14" cy="8" r="1"/>')
+    return _write(out, "status/symbolic/network-bluetooth-activated.svg", body)
 
 
 # Panel/tray versions of elementary icons that are drawn edge to edge for

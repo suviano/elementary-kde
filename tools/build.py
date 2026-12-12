@@ -276,7 +276,7 @@ def build(src: Path, out: Path, breeze: Path) -> set[str]:
     print(f"generated {derived.wifi_levels(out)} Wi-Fi signal icons from elementary's Wi-Fi icon")
     generated = (f"generated {derived.mobile_levels(out)} mobile-data, "
                  f"{derived.flight_mode(out)} flight-mode and "
-                 f"{derived.bluetooth_tethering(out)} Bluetooth-tethering icons")
+                 f"{derived.bluetooth_tethering(out)} Bluetooth tethering/connected icons")
     print(generated)
     print(f"generated {derived.tray_variants(out)} smaller tray versions of elementary icons")
     print(f"generated {derived.brightness(out)} tray brightness icons")
