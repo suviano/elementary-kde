@@ -175,28 +175,43 @@ def drawn(out: Path, source: Path, mods: list[str], prefixes: dict[str, str]) ->
 
 # elementary's palette: banana 500, orange 500, orange 700
 SUN = {"light": "#f9c440", "mid": "#f37329", "edge": "#cc3b02"}
+# the sun on the monitor's screen: scale of the 16 px sun, and the centre of
+# the glass in elementary's 24 px video-display
+SUN_ON_SCREEN = (0.76, 12.0, 9.6)
 
 
-def suns(out: Path) -> int:
-    """status/tray/brightness-high and -low: derived.py's solid panel sun in
-    elementary's yellow and orange (elementary has no color sun at tray size)."""
+def suns(out: Path, prefixes: dict[str, str]) -> int:
+    """status/tray/brightness-high and -low: elementary's color monitor with
+    derived.py's solid panel sun on its screen, in elementary's yellow and
+    orange. A sun on its own read as a weather icon in the panel."""
+    display = color_file(out, "video-display")
+    if display is None:
+        print("  warning: video-display not found; skipping tray brightness icons")
+        return 0
     disc, rays = derived.sun_shapes(out)
+    ET.register_namespace("", SVG[1:-1])
+    for prefix, uri in prefixes.items():
+        ET.register_namespace(prefix, uri)
+    k, cx, cy = SUN_ON_SCREEN
     count = 0
-    for name, ray_opacity in (("brightness-high", None), ("brightness-low", 0.45)):
+    for name, ray_opacity in (("brightness-high", None), ("brightness-low", 0.3)):
         target = out / "status/tray" / f"{name}.svg"
         if target.exists():
             continue
         op = "" if ray_opacity is None else f' opacity="{ray_opacity}"'
-        svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">'
-               '\n  <defs><linearGradient id="sun" x1="0" y1="4" x2="0" y2="13" gradientUnits="userSpaceOnUse">'
-               f'<stop offset="0" stop-color="{SUN['light']}"/><stop offset="1" stop-color="{SUN['mid']}"/>'
-               '</linearGradient></defs>'
-               '\n  <g transform="translate(0.5 -0.5)">'
-               f'\n    <path fill="{SUN['mid']}" stroke="{SUN['mid']}" stroke-width="0.5" stroke-linejoin="round"{op} d="{rays}"/>'
-               f'\n    <path fill="url(#sun)" stroke="{SUN['edge']}" stroke-width="0.5" stroke-opacity="0.6" d="{disc}"/>'
-               '\n  </g>\n</svg>\n')
+        sun = ET.fromstring((
+            f'<g xmlns="http://www.w3.org/2000/svg" transform="translate({cx - 8 * k} {cy - 8 * k}) scale({k})">'
+            '<defs><linearGradient id="tray-sun" x1="0" y1="4" x2="0" y2="13" gradientUnits="userSpaceOnUse">'
+            f'<stop offset="0" stop-color="{SUN['light']}"/><stop offset="1" stop-color="{SUN['mid']}"/>'
+            '</linearGradient></defs>'
+            '<g transform="translate(0.5 -0.5)">'
+            f'<path fill="{SUN['mid']}" stroke="{SUN['mid']}" stroke-width="0.5" stroke-linejoin="round"{op} d="{rays}"/>'
+            f'<path fill="url(#tray-sun)" stroke="{SUN['edge']}" stroke-width="0.5" stroke-opacity="0.6" d="{disc}"/>'
+            '</g></g>'))
+        tree = ET.parse(display.resolve())
+        tree.getroot().append(sun)
         target.parent.mkdir(exist_ok=True)
-        _ = target.write_text(svg, encoding="utf-8")
+        tree.write(target, encoding="utf-8", xml_declaration=True, method="xml")
         count += 1
     return count
 
@@ -206,7 +221,7 @@ def apply(out: Path, rules: list[aliases.Rule], breeze: Path, own_small: Contain
     if not breeze.is_dir():
         print(f"  warning: {breeze} not found; skipping colorful tray icons")
         return {}
-    _ = suns(out)
+    _ = suns(out, prefixes)
     bz = aliases.index_breeze(breeze)
     # Breeze names, literal rule names, and the tray names derived.py wrote here
     # a leading "!" replaces the name even where elementary draws it itself
