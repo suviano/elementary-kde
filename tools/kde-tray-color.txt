@@ -19,8 +19,11 @@
 #   connected elementary's green check badge in the lower right corner
 #   dot       a red "new" dot cut into the upper right corner
 #   off       a diagonal slash cut through the icon (Do Not Disturb)
+#   waves1/2/3  the icon shrunk to the left with 1-3 blue sound waves (volume)
+#   loud, louder  with waves: orange / red waves (volume above 100 %)
+#   mute      the icon shrunk to the left with a red cross (volume muted)
 #
-# Families elementary has no color art for (volume, mobile data,
+# Families elementary has no color art for (mobile data,
 # flight mode, Disks & Devices) keep the monochrome tray icons. So do the
 # camera indicator (elementary's color webcam is a lens that does not read as
 # a webcam at 22 px), sleep blocked/allowed and Lock Keys Status
@@ -155,6 +158,24 @@ microphone-sensitivity-medium*          audio-input-microphone
 microphone-sensitivity-low*             audio-input-microphone
 mic-on*                                 audio-input-microphone
 mic-ready*                              audio-input-microphone
+
+# ---- volume (plasma-pa): elementary's speaker cone with sound waves ---------
+# The tray item and the volume OSD ask for audio-volume-<level>-symbolic, which
+# elementary draws itself, so those names are forced (GTK apps asking for them
+# get the cone as a flat silhouette). Muted before high, warning/danger before
+# high: the first match wins.
+!audio-volume-muted-symbolic            multimedia-volume-control:mute
+!audio-volume-high-danger-symbolic      multimedia-volume-control:waves3+louder
+!audio-volume-high-warning-symbolic     multimedia-volume-control:waves3+loud
+!audio-volume-high-symbolic             multimedia-volume-control:waves3
+!audio-volume-medium-symbolic           multimedia-volume-control:waves2
+!audio-volume-low-symbolic              multimedia-volume-control:waves1
+audio-volume-muted*                     multimedia-volume-control:mute
+audio-volume-high-danger*               multimedia-volume-control:waves3+louder
+audio-volume-high-warning*              multimedia-volume-control:waves3+loud
+audio-volume-high*                      multimedia-volume-control:waves3
+audio-volume-medium*                    multimedia-volume-control:waves2
+audio-volume-low*                       multimedia-volume-control:waves1
 
 # ---- other tray applets -----------------------------------------------------
 # Disk Quota: Breeze's fill states have no elementary art; badges from 'high'

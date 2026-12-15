@@ -26,13 +26,19 @@ import derived
 
 SVG = "{http://www.w3.org/2000/svg}"
 SIZE_PREF = ["24", "32", "16", "48", "64", "128", "tray"]  # tray is 22 px; then icons drawn here
-MODIFIERS = {"panel", "dim", "locked", "limited", "error", "connected", "dot", "off"}
+MODIFIERS = {"panel", "dim", "locked", "limited", "error", "connected", "dot", "off",
+             "waves1", "waves2", "waves3", "loud", "louder", "mute"}
 PANEL = 0.85  # like the monochrome panel icons (derived.py)
 DIM = 0.35  # a little stronger than the monochrome 0.3: color art is lighter
 BADGES = {"locked": "status/16/locked.svg", "limited": "status/16/dialog-warning.svg",
           "error": "status/16/dialog-error.svg", "connected": "emblems/16/emblem-default.svg"}
 DOT_COLOR = "#ed5353"  # elementary strawberry 300
 SLASH_COLOR = "#ad5f00"  # elementary banana 900: reads on light and dark panels
+# sound waves beside a speaker (volume levels): blueberry 500; above 100 %
+# volume orange 500 ("loud", Plasma's -high-warning) and strawberry 500
+# ("louder", -high-danger); "mute" puts a strawberry cross where the waves go
+WAVE_COLORS = {"": "#3689e6", "loud": "#f37329", "louder": "#c6262e", "mute": "#c6262e"}
+WAVE_SPEAKER = 0.78  # the speaker's scale, moved left to make room for the waves
 SKIP = {f"{SVG}metadata", "{http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd}namedview"}
 
 
@@ -117,6 +123,25 @@ def _slash(root: ET.Element) -> None:
     _ = ET.SubElement(root, f"{SVG}line", line | {"stroke": SLASH_COLOR, "stroke-width": f"{w}"})
 
 
+def _waves(root: ET.Element, count: int, color: str) -> None:
+    """Shrink the speaker into the left part and draw `count` of three arcs
+    to its right, or with count 0 a cross (muted)."""
+    s = _size(root)
+    _ = _wrap(root, transform=f"translate({-0.13 * s} {s / 2}) scale({WAVE_SPEAKER}) translate(0 {-s / 2})")
+    cx, cy, w = 0.45 * s, 0.5 * s, 0.075 * s
+    paths: list[str] = []
+    for r in (0.17 * s, 0.31 * s, 0.45 * s)[:count]:
+        dx, dy = 0.64 * r, 0.77 * r  # the arc spans about 100 degrees
+        paths.append(f"M {cx + dx:.3f} {cy - dy:.3f} A {r:.3f} {r:.3f} 0 0 1 {cx + dx:.3f} {cy + dy:.3f}")
+    if count == 0:
+        x, h = 0.77 * s, 0.13 * s
+        paths.append(f"M {x - h:.3f} {cy - h:.3f} L {x + h:.3f} {cy + h:.3f}")
+        paths.append(f"M {x - h:.3f} {cy + h:.3f} L {x + h:.3f} {cy - h:.3f}")
+    for d in paths:
+        _ = ET.SubElement(root, f"{SVG}path", {"d": d, "fill": "none", "stroke": color,
+                                               "stroke-width": f"{w:.3f}", "stroke-linecap": "round"})
+
+
 def drawn(out: Path, source: Path, mods: list[str], prefixes: dict[str, str]) -> Path:
     """Write `source` with `mods` applied into <context>/tray/; returns the file."""
     ctx = source.relative_to(out).parts[0]
@@ -131,6 +156,9 @@ def drawn(out: Path, source: Path, mods: list[str], prefixes: dict[str, str]) ->
     if "panel" in mods:
         c = _size(root) / 2
         _ = _wrap(root, transform=f"translate({c} {c}) scale({PANEL}) translate({-c} {-c})")
+    if waves := [m for m in mods if m.startswith("waves") or m == "mute"]:
+        color = WAVE_COLORS[next((m for m in ("mute", "louder", "loud") if m in mods), "")]
+        _waves(root, 0 if waves[0] == "mute" else int(waves[0][5:]), color)
     if "dim" in mods:
         _ = _wrap(root, opacity=f"{DIM}")
     for which in BADGES:
