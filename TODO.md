@@ -253,8 +253,9 @@ shared MIME database (WPS Office, app-specific types); low priority.
 
 ## 4. Decisions: left on Breeze on purpose (don't redo without a new reason)
 
-- `arrow-*`: elementary has no chevrons, only bold `go-*` arrows, wrong on
-  expanders and dropdowns.
+- `arrow-*-double`: only the single chevrons (`arrow-up/down/left/right`, tray
+  expander) are drawn, by `derived.chevrons`; elementary's bold `go-*` arrows
+  are wrong on expanders and dropdowns.
 - `application-menu`, `view-more`, `overflow-menu`: elementary's `open-menu` is a
   color gear with no symbolic version.
 - `view-hidden`/`view-visible`, `password-show-*`: elementary's eyes are color-only

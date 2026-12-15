@@ -478,6 +478,26 @@ def list_remove(out: Path) -> int:
                    f'd="M {left} {bar[0]} L {right} {bar[0]} L {right} {bar[1]} L {left} {bar[1]} Z"/>'))
 
 
+def chevrons(out: Path) -> int:
+    """arrow-<direction>-symbolic: the tray's "show hidden icons" arrow, also
+    used on expanders and drop-downs. elementary has only bold go-* arrows, so
+    this is a chevron with round ends, 2 px thick. A filled outline, not a
+    stroke: GTK fills every path of a -symbolic icon. The four are one shape
+    turned around the icon's center, because Plasma cross-fades and rotates
+    between opposite ones."""
+    k = 0.5 ** 0.5  # offset of a 45-degree edge, 1 px from the center line
+    # (command, x, y) from the center, pointing up, clockwise
+    shape = [("M", -4 - k, 2 - k), ("L", -k, -2 - k), ("A", k, -2 - k), ("L", 4 + k, 2 - k),
+             ("A", 4 - k, 2 + k), ("L", 0, -2 + 2 * k), ("L", -4 + k, 2 + k), ("A", -4 - k, 2 - k)]
+    count = 0
+    for name, cos, sin in (("up", 1, 0), ("right", 0, 1), ("down", -1, 0), ("left", 0, -1)):
+        d = " ".join(f"{'A 1 1 0 0 1' if cmd == 'A' else cmd} "
+                     f"{8 + x * cos - y * sin:.3f} {8 + x * sin + y * cos:.3f}" for cmd, x, y in shape)
+        count += _write(out, f"actions/symbolic/arrow-{name}-symbolic.svg",
+                        f'\n  <path class="ColorScheme-Text" fill="currentColor" d="{d} Z"/>')
+    return count
+
+
 PANEL_SCALE = 'transform="translate(8 8) scale(0.85) translate(-8 -8)"'  # like the volume icons
 
 

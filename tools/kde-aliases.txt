@@ -230,9 +230,11 @@ ksysguardd                              utilities-system-monitor
 # pointed at the action's -symbolic twin (listed first): Elementary-KDE-Mono
 # and the dark-glyph swap turn the color one monochrome through that twin.
 # Names with no color equivalent in actions/ go to a symbolic icon in both.
-# Left as Breeze: arrow-* (elementary has no chevrons, only bold go-* arrows),
+# arrow-<direction> is drawn by derived.chevrons (elementary has only bold go-*
+# arrows). Left as Breeze: arrow-*-double,
 # application-menu/view-more/overflow-menu (no symbolic menu icon), view-list-*,
 # view-filter, view-hidden/visible and window-minimize/maximize/restore.
+arrow-*-double*                         @breeze
 dialog-cancel*                          action-unavailable-symbolic
 edit-none*                              action-unavailable-symbolic
 dialog-close-symbolic                   window-close-symbolic
