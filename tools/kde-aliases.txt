@@ -235,6 +235,8 @@ ksysguardd                              utilities-system-monitor
 # application-menu/view-more/overflow-menu (no symbolic menu icon), view-list-*,
 # view-filter, view-hidden/visible and window-minimize/maximize/restore.
 arrow-*-double*                         @breeze
+# application launcher: the app grid drawn by derived.app_grid
+start-here-kde*                         start-here-kde-symbolic
 dialog-cancel*                          action-unavailable-symbolic
 edit-none*                              action-unavailable-symbolic
 dialog-close-symbolic                   window-close-symbolic

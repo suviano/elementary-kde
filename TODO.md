@@ -261,7 +261,6 @@ shared MIME database (WPS Office, app-specific types); low priority.
 - `view-hidden`/`view-visible`, `password-show-*`: elementary's eyes are color-only
   icons in `status/16`, no symbolic.
 - `window-minimize/maximize/restore`: fullscreen is not maximize.
-- `start-here-kde*`: elementary's `start-here` is a magnifier.
 - `applications-all`: no grid icon.
 - `user`/`user-symbolic`: aliasing them made KDE's dash-shortening turn
   `user-busy`, `user-online`, `user-group-*` and the Users KCM avatar pictures

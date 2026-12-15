@@ -289,6 +289,7 @@ def build(src: Path, out: Path, breeze: Path) -> set[str]:
     print(f"generated {derived.half_star(out)} half rating star")
     print(f"generated {derived.list_remove(out)} symbolic minus")
     print(f"generated {derived.chevrons(out)} chevrons")
+    print(f"generated {derived.app_grid(out)} launcher app grid")
     print(f"generated {derived.folder_colors(out)} colored folders")
 
     rules = aliases.read_rules(Path(__file__).resolve().parent / "kde-aliases.txt")

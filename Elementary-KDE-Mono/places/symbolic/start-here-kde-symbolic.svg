@@ -1,1 +1,12 @@
-/usr/share/icons/breeze/places/22/folder-activities.svg
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <defs><style type="text/css" id="current-color-scheme">.ColorScheme-Text{color:#555761;}.ColorScheme-NeutralText{color:#f9c440;}.ColorScheme-NegativeText{color:#c6262e;}.ColorScheme-PositiveText{color:#68b723;}.ColorScheme-Highlight{color:#3689e6;}</style></defs>
+  <rect class="ColorScheme-Text" fill="currentColor" x="2" y="2" width="3" height="3" rx="1"/>
+  <rect class="ColorScheme-Text" fill="currentColor" x="6.5" y="2" width="3" height="3" rx="1"/>
+  <rect class="ColorScheme-Text" fill="currentColor" x="11" y="2" width="3" height="3" rx="1"/>
+  <rect class="ColorScheme-Text" fill="currentColor" x="2" y="6.5" width="3" height="3" rx="1"/>
+  <rect class="ColorScheme-Text" fill="currentColor" x="6.5" y="6.5" width="3" height="3" rx="1"/>
+  <rect class="ColorScheme-Text" fill="currentColor" x="11" y="6.5" width="3" height="3" rx="1"/>
+  <rect class="ColorScheme-Text" fill="currentColor" x="2" y="11" width="3" height="3" rx="1"/>
+  <rect class="ColorScheme-Text" fill="currentColor" x="6.5" y="11" width="3" height="3" rx="1"/>
+  <rect class="ColorScheme-Text" fill="currentColor" x="11" y="11" width="3" height="3" rx="1"/>
+</svg>

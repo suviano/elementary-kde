@@ -498,6 +498,16 @@ def chevrons(out: Path) -> int:
     return count
 
 
+def app_grid(out: Path) -> int:
+    """start-here-kde-symbolic, the application launcher: a 3x3 grid of rounded
+    squares in the weight of the chevrons. elementary's own start-here is a
+    magnifier. The other start-here-kde* names link here (kde-aliases.txt)."""
+    cells = (2, 6.5, 11)
+    body = "".join(f'\n  <rect class="ColorScheme-Text" fill="currentColor" x="{x}" y="{y}" width="3" height="3" rx="1"/>'
+                   for y in cells for x in cells)
+    return _write(out, "places/symbolic/start-here-kde-symbolic.svg", body)
+
+
 PANEL_SCALE = 'transform="translate(8 8) scale(0.85) translate(-8 -8)"'  # like the volume icons
 
 
