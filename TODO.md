@@ -107,6 +107,15 @@ Emotes 2, MimeTypes 1.
 - [ ] Dialog buttons, rest: System Settings footer (Defaults/Reset/Apply), Window
       Rules (`kcmshell6 kcm_kwinrules`), widget Configure dialog (OK/Apply/Cancel),
       Dolphin rename (F2) and "file exists" dialog.
+- [ ] Tray devices round, 2026-12-15 (Elementary-KDE): KDE Connect and a phone
+      on USB → phone with a lit blue screen (the near-black one vanished on a
+      dark panel; Solid calls Android phones `multimedia-player`, elementary's
+      iPod); Disks & Devices idle → color drive; Printers → color printer;
+      Display Configuration unchanged (a lit monitor with move arrows was
+      tried and reverted, user's choice); KGpg (both themes,
+      tray and app icon) → `dialog-password`. `phone-`, `multimedia-player-`,
+      `camera-photo-` and `printer-symbolic` are forced, so GTK apps show them
+      as flat silhouettes.
 - [ ] Security & Privacy page: only shown when a module for it is installed.
 - [x] Tray round, reviewed 2026-12-04: mic tray icon (color) and mute, mic
       OSD, sleep blocked/allowed OK. Camera off shows the monochrome slashed
@@ -314,9 +323,10 @@ shared MIME database (WPS Office, app-specific types); low priority.
   elementary's color keyboard (user asked, 2026-12-04). The "virtual" meaning
   and the show/hide arrows are lost; the applet draws its own red badge when
   the on-screen keyboard is unavailable.
-- Trash and Printers in Elementary-KDE's tray: stay elementary's monochrome
-  glyphs (user's choice, 2026-12-04). The applets ask for
-  `user-trash(-full)-symbolic` / `printer-symbolic`, which elementary draws
+- Trash and the drives of Disks & Devices in Elementary-KDE's tray: stay
+  elementary's monochrome glyphs (Trash: user's choice, 2026-12-04; Printers
+  went to color on 2026-12-15, section 2). The applets ask for
+  `user-trash(-full)-symbolic` / `drive-*-symbolic`, which elementary draws
   itself; color art under those names becomes a flat white silhouette in GTK
   apps (checked with GTK's symbolic loader: Nautilus sidebar, file chooser).
 - Lock Keys Status: monochrome in both themes (user's choice, 2026-12-04);

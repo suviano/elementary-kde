@@ -186,6 +186,33 @@ SCREENS = {"brightness-high": (("#64baff", "#0d52bf"), 1.0),
 GLARE = "rect3872-1-8"  # the glare across the glass; the sun goes under it
 
 
+def _lit(source: Path, screen: tuple[str, str]) -> ET.Element:
+    """`source` with its dark glass gradient replaced by a lit screen."""
+    art = source.read_text(encoding="utf-8")
+    if not all(color in art for color in GLASS):
+        raise ValueError(f"{source}: the screen's gradient colors changed upstream")
+    for dark, color in zip(GLASS, screen, strict=True):
+        art = art.replace(dark, color)
+    return ET.fromstring(art.encode("utf-8"))
+
+
+def lit_phone(out: Path, prefixes: dict[str, str]) -> None:
+    """devices/tray/phone-lit: elementary's color phone with its screen lit
+    blue like the brightness icons. With its original near-black glass it
+    vanished on a dark panel."""
+    source = color_file(out, "phone")
+    if source is None:
+        print("  warning: phone not found; skipping the tray phone")
+        return
+    ET.register_namespace("", SVG[1:-1])
+    for prefix, uri in prefixes.items():
+        ET.register_namespace(prefix, uri)
+    root = _lit(source, SCREENS["brightness-high"][0])
+    target = out / "devices/tray/phone-lit.svg"
+    target.parent.mkdir(exist_ok=True)
+    ET.ElementTree(root).write(target, encoding="utf-8", xml_declaration=True, method="xml")
+
+
 def suns(out: Path, prefixes: dict[str, str]) -> int:
     """status/tray/brightness-high and -low: elementary's color monitor with a
     lit blue screen (darker for low) and derived.py's solid panel sun on it. The
@@ -199,19 +226,13 @@ def suns(out: Path, prefixes: dict[str, str]) -> int:
     ET.register_namespace("", SVG[1:-1])
     for prefix, uri in prefixes.items():
         ET.register_namespace(prefix, uri)
-    art = display.read_text(encoding="utf-8")
-    if not all(color in art for color in GLASS):
-        raise ValueError(f"{display}: the screen's gradient colors changed upstream")
     k, cx, cy = SUN_ON_SCREEN
     count = 0
     for name, (screen, ray_opacity) in SCREENS.items():
         target = out / "status/tray" / f"{name}.svg"
         if target.exists():
             continue
-        lit = art
-        for dark, color in zip(GLASS, screen, strict=True):
-            lit = lit.replace(dark, color)
-        root = ET.fromstring(lit.encode("utf-8"))
+        root = _lit(display, screen)
         glare = next((i for i, e in enumerate(root) if e.get("id") == GLARE), len(root))
         # the sun is centred at (7.5, 8.5) in its own drawing
         root.insert(glare, ET.fromstring(
@@ -230,6 +251,7 @@ def apply(out: Path, rules: list[aliases.Rule], breeze: Path, own_small: Contain
         print(f"  warning: {breeze} not found; skipping colorful tray icons")
         return {}
     _ = suns(out, prefixes)
+    lit_phone(out, prefixes)
     bz = aliases.index_breeze(breeze)
     # Breeze names, literal rule names, and the tray names derived.py wrote here
     # a leading "!" replaces the name even where elementary draws it itself

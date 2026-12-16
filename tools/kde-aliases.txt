@@ -224,6 +224,10 @@ kaddressbook                            x-office-address-book
 korganizer                              x-office-calendar
 office-calendar                         x-office-calendar
 ksysguardd                              utilities-system-monitor
+# KGpg's tray and app icon (hicolor has only an old PNG); the keyhole, because
+# the padlock is Wallet Manager's tray icon
+kgpg-symbolic                           security-high-symbolic
+kgpg                                    dialog-password
 
 # ---- dialogs, buttons and toolbars (Plasma shell, Kirigami, KF6 widgets) ---
 # A plain name aliased to a color action icon comes with its -symbolic name

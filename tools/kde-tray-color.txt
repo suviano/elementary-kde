@@ -23,14 +23,15 @@
 #   loud, louder  with waves: orange / red waves (volume above 100 %)
 #   mute      the icon shrunk to the left with a red cross (volume muted)
 #
-# Families elementary has no color art for (mobile data,
-# flight mode, Disks & Devices) keep the monochrome tray icons. So do the
+# Families elementary has no color art for (mobile data, flight mode) keep the
+# monochrome tray icons. So do the
 # camera indicator (elementary's color webcam is a lens that does not read as
 # a webcam at 22 px), sleep blocked/allowed and Lock Keys Status
 # (elementary's caps/num lock glyphs exist only as symbolic icons). Trash and
-# Printers ask for user-trash-symbolic / printer-symbolic in the panel, which
-# elementary draws itself: they stay monochrome, because GTK recolors any
-# -symbolic icon and would turn color art into a flat silhouette.
+# the drives in Disks & Devices ask for names elementary draws itself
+# (user-trash-symbolic, drive-harddisk-symbolic...): they stay monochrome,
+# because GTK recolors any -symbolic icon and would turn color art into a flat
+# silhouette in its sidebars.
 
 # ---- battery: elementary's 32 px color batteries ---------------------------
 battery-000-charging*                   battery-empty-charging
@@ -191,7 +192,24 @@ plasmavault-symbolic                    folder:locked
 # Wallet Manager's tray icon: wallet closed / open
 wallet-closed*                          changes-prevent
 wallet-open*                            changes-allow
-kdeconnect-tray*                        phone
+# KGpg, if it asks for a panel name (kde-aliases.txt has its plain one)
+kgpg-symbolic                           dialog-password
+# KDE Connect, and a phone plugged in over USB: the phone with its screen lit
+# blue (colortray.lit_phone); elementary's near-black one vanishes on a dark
+# panel
+kdeconnect-tray*                        phone-lit
+# Disks & Devices: its own icon, then the latest device's icon + "-symbolic".
+# Solid calls an Android phone "multimedia-player" unless media-player-info
+# knows the model (phone-*; those link to phone-symbolic), and elementary's
+# multimedia-player is an iPod. elementary draws the three names itself, so
+# they are forced (GTK apps get them as flat silhouettes).
+device-notifier*                        drive-removable-media:panel
+drive-removable-media-usb-pendrive*     drive-removable-media-usb:panel
+!phone-symbolic                         phone-lit
+!multimedia-player-symbolic             phone-lit
+!camera-photo-symbolic                  camera-photo
+# Printers: forced too, the applet asks for printer-symbolic
+!printer-symbolic                       printer:panel
 # Input Method (on-screen keyboard): off, show, hide
 input-keyboard-virtual*                 input-keyboard
 # Power & Battery on a computer without a battery
