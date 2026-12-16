@@ -134,7 +134,7 @@ system-lock-screen                      system-lock-screen
 system-switch-user                      system-users
 system-save-session                     document-save
 
-# ---- brightness: elementary's monitor with the panel sun on its screen -------
+# ---- brightness: elementary's monitor, screen lit blue, with the panel sun ---
 # (a sun on its own read as a weather icon); the brightness OSD uses the same art
 brightness-high*                        brightness-high
 brightness-low*                         brightness-low

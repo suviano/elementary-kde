@@ -173,17 +173,24 @@ def drawn(out: Path, source: Path, mods: list[str], prefixes: dict[str, str]) ->
     return target
 
 
-# elementary's palette: banana 500, orange 500, orange 700
-SUN = {"light": "#f9c440", "mid": "#f37329", "edge": "#cc3b02"}
+# elementary's palette: banana 100 (disc), 300 (rays), 500 (disc outline)
+SUN = {"disc": "#fff394", "rays": "#ffe16b", "edge": "#f9c440"}
 # the sun on the monitor's screen: scale of the 16 px sun, and the centre of
 # the glass in elementary's 24 px video-display
-SUN_ON_SCREEN = (0.76, 12.0, 9.6)
+SUN_ON_SCREEN = (0.68, 12.0, 9.5)
+# video-display's dark glass gradient (top, bottom), and the lit screens that
+# replace it: blueberry 300 -> 700, and for low brightness 500 -> 900
+GLASS = ("#352f39", "#261e2b")
+SCREENS = {"brightness-high": (("#64baff", "#0d52bf"), 1.0),
+           "brightness-low": (("#3689e6", "#002e99"), 0.4)}
+GLARE = "rect3872-1-8"  # the glare across the glass; the sun goes under it
 
 
 def suns(out: Path, prefixes: dict[str, str]) -> int:
-    """status/tray/brightness-high and -low: elementary's color monitor with
-    derived.py's solid panel sun on its screen, in elementary's yellow and
-    orange. A sun on its own read as a weather icon in the panel."""
+    """status/tray/brightness-high and -low: elementary's color monitor with a
+    lit blue screen (darker for low) and derived.py's solid panel sun on it. The
+    original near-black monitor vanished on a dark panel, and a sun on its own
+    read as a weather icon."""
     display = color_file(out, "video-display")
     if display is None:
         print("  warning: video-display not found; skipping tray brightness icons")
@@ -192,26 +199,27 @@ def suns(out: Path, prefixes: dict[str, str]) -> int:
     ET.register_namespace("", SVG[1:-1])
     for prefix, uri in prefixes.items():
         ET.register_namespace(prefix, uri)
+    art = display.read_text(encoding="utf-8")
+    if not all(color in art for color in GLASS):
+        raise ValueError(f"{display}: the screen's gradient colors changed upstream")
     k, cx, cy = SUN_ON_SCREEN
     count = 0
-    for name, ray_opacity in (("brightness-high", None), ("brightness-low", 0.3)):
+    for name, (screen, ray_opacity) in SCREENS.items():
         target = out / "status/tray" / f"{name}.svg"
         if target.exists():
             continue
-        op = "" if ray_opacity is None else f' opacity="{ray_opacity}"'
-        sun = ET.fromstring((
-            f'<g xmlns="http://www.w3.org/2000/svg" transform="translate({cx - 8 * k} {cy - 8 * k}) scale({k})">'
-            '<defs><linearGradient id="tray-sun" x1="0" y1="4" x2="0" y2="13" gradientUnits="userSpaceOnUse">'
-            f'<stop offset="0" stop-color="{SUN['light']}"/><stop offset="1" stop-color="{SUN['mid']}"/>'
-            '</linearGradient></defs>'
-            '<g transform="translate(0.5 -0.5)">'
-            f'<path fill="{SUN['mid']}" stroke="{SUN['mid']}" stroke-width="0.5" stroke-linejoin="round"{op} d="{rays}"/>'
-            f'<path fill="url(#tray-sun)" stroke="{SUN['edge']}" stroke-width="0.5" stroke-opacity="0.6" d="{disc}"/>'
-            '</g></g>'))
-        tree = ET.parse(display.resolve())
-        tree.getroot().append(sun)
+        lit = art
+        for dark, color in zip(GLASS, screen, strict=True):
+            lit = lit.replace(dark, color)
+        root = ET.fromstring(lit.encode("utf-8"))
+        glare = next((i for i, e in enumerate(root) if e.get("id") == GLARE), len(root))
+        # the sun is centred at (7.5, 8.5) in its own drawing
+        root.insert(glare, ET.fromstring(
+            f'<g xmlns="http://www.w3.org/2000/svg" transform="translate({cx - 7.5 * k:g} {cy - 8.5 * k:g}) scale({k})">'
+            f'<path fill="{SUN['rays']}" stroke="{SUN['rays']}" stroke-width="0.9" stroke-linejoin="round" opacity="{ray_opacity}" d="{rays}"/>'
+            f'<path fill="{SUN['disc']}" stroke="{SUN['edge']}" stroke-width="0.5" d="{disc}"/></g>'))
         target.parent.mkdir(exist_ok=True)
-        tree.write(target, encoding="utf-8", xml_declaration=True, method="xml")
+        ET.ElementTree(root).write(target, encoding="utf-8", xml_declaration=True, method="xml")
         count += 1
     return count
 
