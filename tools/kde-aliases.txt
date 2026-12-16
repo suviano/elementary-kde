@@ -188,8 +188,10 @@ klipper*                                klipper-symbolic
 # ---- KDE applications -> elementary app art --------------------------------
 # Literal names (not globs), so they also apply to names that only hicolor
 # ships, such as org.kde.dolphin.
-org.kde.dolphin                         system-file-manager
-dolphin                                 system-file-manager
+# Dolphin: the plain blue folder; elementary's system-file-manager has a
+# magnifier on it, which reads as "search"
+org.kde.dolphin                         folder-blue
+dolphin                                 folder-blue
 org.kde.konsole                         utilities-terminal
 konsole                                 utilities-terminal
 org.kde.kate                            accessories-text-editor
